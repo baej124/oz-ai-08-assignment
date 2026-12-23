@@ -294,6 +294,14 @@ class Go1Sim:
 
     # ---------------------------------------------------------------- episode
 
+    def place(self, x: float, y: float, yaw: float) -> None:
+        """``home`` 자세로 초기화한 뒤 몸통을 (x, y)에 ``yaw`` 방향으로 놓는다."""
+        self.reset()
+        self.data.qpos[0] = x
+        self.data.qpos[1] = y
+        self.data.qpos[3:7] = (math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2))
+        mujoco.mj_forward(self.model, self.data)
+
     def run(self, cfg: EpisodeConfig, on_frame: FrameCallback | None = None) -> EpisodeLog:
         """에피소드 하나를 실행한다.
 
@@ -312,81 +320,34 @@ class Go1Sim:
         else:
             command = sample_command(rng)
         cmd = np.asarray(command, dtype=np.float64)
-        noise = ch.NOISE_SCALES
-        level = cfg.noise_level
-
-        def noisy(x: np.ndarray, key: str) -> np.ndarray:
-            return x + rng.uniform(-1.0, 1.0, size=x.shape) * level * noise[key]
 
         self.reset()
-        injector = FaultInjector(self.model, cfg.fault)
+        walker = Walker(self, cfg.fault, rng, cfg.noise_level)
         n_max = int(round(cfg.duration / ch.CTRL_DT))
         buf = {k: np.zeros((n_max, *field_shape(k))) for k in LOG_FIELDS}
-        last_action = np.zeros(12)
         fall_t: float | None = None
-        d = self.data
         n = 0
         try:
             for k in range(n_max):
                 t = k * ch.CTRL_DT
-                if injector.update(d, t) and cfg.fault.kind == "push":
-                    mujoco.mj_forward(self.model, d)  # 바뀐 속도를 센서 값에 반영
-
+                walker.inject(t)
                 if fall_t is None and self.is_fallen():
                     fall_t = t
                 if fall_t is not None and cfg.stop_on_fall and t >= fall_t + cfg.post_fall_s:
                     break
 
-                pose = self.pose()
                 if cfg.controller is not None:
-                    cmd = np.asarray(cfg.controller(t, pose, ch.CTRL_DT), dtype=np.float64)
-
-                linvel = d.sensordata[self._linvel_adr : self._linvel_adr + 3].copy()
-                gyro = d.sensordata[self._gyro_adr : self._gyro_adr + 3].copy()
-                q = d.qpos[7:19].copy()
-                dq = d.qvel[6:18].copy()
-                linvel_m = noisy(linvel, "linvel")
-                gyro_m = noisy(gyro, "gyro")
-                grav_m = injector.bias_gravity(noisy(self.gravity(), "gravity"))
-                q_m = noisy(q, "joint_pos")
-                dq_m = noisy(dq, "joint_vel")
-
-                obs = build_obs(linvel_m, gyro_m, grav_m, q_m, dq_m, last_action, cmd)
-                action = self.act(obs)
-                q_target = self._q0 + ch.ACTION_SCALE * action
-
-                row = {
-                    "t": t,
-                    "q": q_m,
-                    "dq": dq_m,
-                    "tau": d.actuator_force.copy(),
-                    "q_target": q_target,
-                    "action": action,
-                    "gyro": gyro_m,
-                    "gravity": grav_m,
-                    "command": cmd,
-                    "linvel_true": linvel,
-                    "gyro_true": gyro,
-                    "pose": pose,
-                    "mech_power": self.mech_power(),
-                    "height": self.height(),
-                    "up_z": self.up_z(),
-                    "contact": self.contacts(),
-                    "fault_active": 1.0 if injector.active else 0.0,
-                }
+                    cmd = np.asarray(cfg.controller(t, self.pose(), ch.CTRL_DT), dtype=np.float64)
+                row = walker.observe(t, cmd)
                 for key, val in row.items():
                     buf[key][k] = val
                 n = k + 1
 
                 if on_frame is not None:
-                    on_frame(self.model, d, k)
-
-                d.ctrl[:] = q_target
-                last_action = action
-                for _ in range(ch.N_SUBSTEPS):
-                    mujoco.mj_step(self.model, d)
+                    on_frame(self.model, self.data, k)
+                walker.advance()
         finally:
-            injector.restore()
+            walker.injector.restore()
 
         arrays = {k: v[:n] for k, v in buf.items()}
         return EpisodeLog(
@@ -396,6 +357,104 @@ class Go1Sim:
             fault=cfg.fault.to_dict(),
             fall_t=fall_t,
         )
+
+
+class Walker:
+    """제어 주기 한 번씩 보행을 진행한다.
+
+    ``Go1Sim.run``(학습 데이터)과 ``fleet``(실시간 관제)이 같은 코드로 관측, 노이즈,
+    고장, 정책 추론을 처리하도록 한 곳에 모았다. 한 주기는 ``inject`` → ``observe`` →
+    ``advance`` 순서로 부른다.
+    """
+
+    def __init__(
+        self,
+        sim: Go1Sim,
+        fault: FaultSpec,
+        rng: np.random.Generator,
+        noise_level: float = 1.0,
+    ) -> None:
+        """보행기를 만든다. ``sim``은 이미 초기 자세여야 한다.
+
+        Args:
+            sim: 시뮬레이터.
+            fault: 주입할 고장.
+            rng: 센서 노이즈 난수 생성기.
+            noise_level: 센서 노이즈 배율.
+        """
+        self.sim = sim
+        self.injector = FaultInjector(sim.model, fault)
+        self.rng = rng
+        self.noise_level = noise_level
+        self.last_action = np.zeros(12)
+        self._q_target: np.ndarray | None = None
+        self._action: np.ndarray | None = None
+
+    def _noisy(self, x: np.ndarray, key: str) -> np.ndarray:
+        scale = self.noise_level * ch.NOISE_SCALES[key]
+        return x + self.rng.uniform(-1.0, 1.0, size=x.shape) * scale
+
+    def inject(self, t: float) -> bool:
+        """시각 ``t``에 고장 주입 조건을 확인한다. 주입했으면 True."""
+        injected = self.injector.update(self.sim.data, t)
+        if injected and self.injector.spec.kind == "push":
+            mujoco.mj_forward(self.sim.model, self.sim.data)  # 바뀐 속도를 센서 값에 반영
+        return injected
+
+    def observe(self, t: float, cmd: np.ndarray) -> dict[str, np.ndarray | float]:
+        """센서를 읽고 정책을 돌려 이번 주기의 기록 한 줄을 만든다.
+
+        Args:
+            t: 시각 (초).
+            cmd: 속도 명령 (3,).
+
+        Returns:
+            ``LOG_FIELDS`` 이름 → 값.
+        """
+        sim, d = self.sim, self.sim.data
+        linvel = d.sensordata[sim._linvel_adr : sim._linvel_adr + 3].copy()
+        gyro = d.sensordata[sim._gyro_adr : sim._gyro_adr + 3].copy()
+        q = d.qpos[7:19].copy()
+        dq = d.qvel[6:18].copy()
+        linvel_m = self._noisy(linvel, "linvel")
+        gyro_m = self._noisy(gyro, "gyro")
+        grav_m = self.injector.bias_gravity(self._noisy(sim.gravity(), "gravity"))
+        q_m = self._noisy(q, "joint_pos")
+        dq_m = self._noisy(dq, "joint_vel")
+
+        obs = build_obs(linvel_m, gyro_m, grav_m, q_m, dq_m, self.last_action, cmd)
+        action = sim.act(obs)
+        q_target = sim._q0 + ch.ACTION_SCALE * action
+        self._action, self._q_target = action, q_target
+        return {
+            "t": t,
+            "q": q_m,
+            "dq": dq_m,
+            "tau": d.actuator_force.copy(),
+            "q_target": q_target,
+            "action": action,
+            "gyro": gyro_m,
+            "gravity": grav_m,
+            "command": cmd,
+            "linvel_true": linvel,
+            "gyro_true": gyro,
+            "pose": sim.pose(),
+            "mech_power": sim.mech_power(),
+            "height": sim.height(),
+            "up_z": sim.up_z(),
+            "contact": sim.contacts(),
+            "fault_active": 1.0 if self.injector.active else 0.0,
+        }
+
+    def advance(self) -> None:
+        """``observe``에서 정한 목표 관절각으로 물리를 한 제어 주기만큼 진행한다."""
+        if self._q_target is None:
+            raise RuntimeError("observe를 먼저 불러야 한다")
+        d = self.sim.data
+        d.ctrl[:] = self._q_target
+        self.last_action = self._action
+        for _ in range(ch.N_SUBSTEPS):
+            mujoco.mj_step(self.sim.model, d)
 
 
 # ---------------------------------------------------------------------------

@@ -409,6 +409,12 @@ $$\mathcal{L}=\mathcal{L}_{\text{fault}}+\lambda_j\,m_t\,\mathcal{L}_{\text{join
 배열은 줄여 적었다. 실제로는 5프레임이 들어간다. 관절 배열은 시뮬레이터 순서, `contact`는 FL, FR, RL, RR 순서다.
 
 서버 → 로봇: `{"type": "command", "command_id", "action", "target"}`
+
+`action`에는 8.3의 명령 4가지 외에 `reset`이 있다. `POST /api/demo/reset`을 받은 서버가 로봇마다 보내며, 로봇은 시작 위치·배터리·시나리오 시각을 처음으로 되돌린다.
+
+장치 인증은 WebSocket 연결 요청의 `Authorization: Bearer <장치 토큰>` 헤더로 한다.
+
+사유(`reason`)는 짧은 코드다. 거절: `fallen`, `charging`, `invalid_state`, `out_of_bounds`, `bad_target`. 상태 변경: `start`, `command`, `arrived`, `battery_low`, `battery_empty`, `charged`, `fallen`, `reset`. 화면이 우리말로 바꿔 보여준다.
 로봇 → 서버: `{"type": "command_result", "command_id", "status": "accepted" | "rejected" | "completed", "reason"}`
 그 외: `{"type": "mode_changed", "from", "to", "reason"}`, `{"type": "fallen"}`
 
@@ -468,7 +474,18 @@ AI 결과 형식:
 ```
 
 - 로봇 4대, 충전소 4칸. 예시는 줄여 적었다.
-- 시연 시나리오는 고장 1건(모터 약화, 낙상 없음)과 외란 1건을 넣는다. 정확한 값은 P5에서 실제로 돌려보고 정한다.
+- 시연 시나리오는 고장 1건(모터 약화, 낙상 없음)과 외란 1건을 넣는다. P5에서 실제로 돌려보고 정한 값 (시드 3개, 시나리오 그대로 빠르게 실행):
+
+| 후보 | 낙상 | 감지까지 | 분류 |
+|---|---|---|---|
+| C호 모터 약화 0.8, 앞왼쪽 무릎 | 실시간 실행에서 9초 뒤 넘어짐 | | |
+| C호 모터 약화 0.7, 앞왼쪽 무릎 | 3/3 넘어짐 | 0.4~0.6초 | 모터 약화·앞왼쪽 무릎 |
+| **C호 모터 약화 0.6, 앞왼쪽 무릎 (채택)** | 0/3 | 0.5~0.6초 | 모터 약화·앞왼쪽 무릎 (0.96~0.99) |
+| C호 모터 약화 0.6, 앞왼쪽 허벅지 | 0/3 | 13~19초 | 2/3 "알 수 없는 이상" |
+| **A호 외란 1.5 m/s (채택)** | 0/3 | 0.3초 | 외부 충격 (0.78~0.82) |
+| A호 외란 2.0 m/s | 1/3 넘어짐 | 0.3초 | 외부 충격 |
+
+  같은 실행에서 고장이 없는 로봇에서도 100초에 0~1건 이상 이벤트가 열렸다 (오경보, 7.3의 한계와 같다).
 
 ### 환경 변수
 

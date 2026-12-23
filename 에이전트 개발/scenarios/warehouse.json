@@ -1,0 +1,31 @@
+{
+  "seed": 7,
+  "map": {
+    "width": 24.0,
+    "height": 16.0,
+    "docks": [
+      {"slot": 1, "x": 1.5, "y": 3.0},
+      {"slot": 2, "x": 1.5, "y": 5.5},
+      {"slot": 3, "x": 1.5, "y": 8.0},
+      {"slot": 4, "x": 1.5, "y": 10.5}
+    ]
+  },
+  "robots": [
+    {"id": "go1-a", "name": "A호", "dock_slot": 1, "battery": 88,
+     "start": {"x": 5.0, "y": 13.5, "yaw": 0.0},
+     "patrol": [[21.0, 13.5], [21.0, 11.0], [5.0, 11.0], [5.0, 13.5]]},
+    {"id": "go1-b", "name": "B호", "dock_slot": 2, "battery": 64,
+     "start": {"x": 6.0, "y": 8.5, "yaw": 0.0},
+     "patrol": [[12.5, 8.5], [12.5, 5.0], [6.0, 5.0], [6.0, 8.5]]},
+    {"id": "go1-c", "name": "C호", "dock_slot": 3, "battery": 76,
+     "start": {"x": 15.0, "y": 8.5, "yaw": 0.0},
+     "patrol": [[22.0, 8.5], [22.0, 5.0], [15.0, 5.0], [15.0, 8.5]]},
+    {"id": "go1-d", "name": "D호", "dock_slot": 4, "battery": 24,
+     "start": {"x": 5.0, "y": 2.0, "yaw": 0.0},
+     "patrol": [[21.0, 2.0], [5.0, 2.0]]}
+  ],
+  "faults": [
+    {"robot_id": "go1-c", "at_s": 90, "kind": "motor_weak", "severity": 0.6, "joint": "FL_calf"},
+    {"robot_id": "go1-a", "at_s": 150, "kind": "push", "severity": 1.5, "angle": 1.57}
+  ]
+}

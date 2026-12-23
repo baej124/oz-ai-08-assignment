@@ -131,14 +131,14 @@ pytest tests/test_windows.py tests/test_export.py
 
 **목표에 못 미치면:** 라벨과 누수를 먼저 확인하고, validation을 기준으로 최대 2번까지 개선한다. 그 뒤에는 결과를 기록하고 다음 단계로 간다.
 
-### P5. fleet 시뮬레이터
+### P5. fleet 시뮬레이터 ✅
 
-- [ ] `shared/messages.py`: 장치 메시지 Pydantic 모델 (SPEC 9.3)
-- [ ] `fleet/robot.py`: 로봇 1대의 동작 상태 기계 (SPEC 8.1, 8.3), 이동 제어, 배터리, 고장
-- [ ] `fleet/scenario.py`: `scenarios/warehouse.json` 읽기, 정해진 시각에 고장 주입
-- [ ] `fleet/main.py`: 로봇 4대를 실시간으로 돌리고 장치 WebSocket으로 송수신. 끊기면 다시 연결
-- [ ] `scenarios/warehouse.json`: 지도, 순찰 경로, 충전소, 고장 시나리오
-- [ ] 테스트: 상태 전이와 명령 수락·거절, 배터리 자동 귀환, 시간 맞춤
+- [x] `shared/messages.py`: 장치 메시지 Pydantic 모델 (SPEC 9.3)
+- [x] `fleet/robot.py`: 로봇 1대의 동작 상태 기계 (SPEC 8.1, 8.3), 이동 제어, 배터리, 고장
+- [x] `fleet/scenario.py`: `scenarios/warehouse.json` 읽기, 정해진 시각에 고장 주입
+- [x] `fleet/main.py`: 로봇 4대를 실시간으로 돌리고 장치 WebSocket으로 송수신. 끊기면 다시 연결
+- [x] `scenarios/warehouse.json`: 지도, 순찰 경로, 충전소, 고장 시나리오
+- [x] 테스트: 상태 전이와 명령 수락·거절, 배터리 자동 귀환, 시간 맞춤
 
 **검증**
 
@@ -150,6 +150,8 @@ python -m fleet.main --scenario scenarios/warehouse.json --dry-run --seconds 120
 `--dry-run`은 서버 없이 돌리며 로봇별 위치·상태·배터리를 10초마다 출력하고, 제어 주기 지연 p95를 보고한다.
 
 **완료 조건:** 4대가 120초 동안 실시간으로 돌고 제어 주기 지연 p95 20 ms 이하. 시나리오 고장이 정해진 로봇과 시각에 들어간다.
+
+**결과 (2026-12-23):** 120초 실시간 실행에서 제어 주기 지연 p50 0.98 ms, p95 1.57 ms, 최대 3.67 ms, 시계 재조정 0회. C호 고장이 정확히 90.00초에 들어갔다. D호가 69.6초에 배터리 10% 미만으로 자동 귀환해 97.7초에 충전을 시작했다. 처음 정한 모터 약화 0.8은 실시간 실행에서 9초 뒤 넘어져 0.6으로 낮췄다 (SPEC 11 표). 학습 데이터와 같은 코드로 센서 값을 만들도록 `sim.rollout.Walker`로 한 주기 처리를 분리했고, 바꾸기 전후 기록이 완전히 같음(최대 차이 0.0)을 확인했다. `tests/test_fleet.py` 15개 통과.
 
 ### P6. API
 
