@@ -1,6 +1,6 @@
 """데이터셋 형식과 분할 테스트.
 
-``data/v1``이 있으면 실제 데이터셋도 검사한다 (없으면 그 테스트만 건너뛴다).
+``data/v2``가 있으면 실제 데이터셋도 검사한다 (없으면 그 테스트만 건너뛴다).
 """
 
 import numpy as np
@@ -11,7 +11,7 @@ from shared import dataset as ds
 from shared.classes import EPISODES_PER_CLASS, FAULT_CLASSES
 from shared.paths import DATA
 
-V1 = DATA / "v1"
+V2 = DATA / "v2"
 
 
 def check_dataset(root, expect_total=None):
@@ -104,9 +104,12 @@ def test_generate_tiny_dataset(tmp_path):
     assert generate(6, tmp_path, seed=1, workers=1) == 1  # 덮어쓰지 않는다
 
 
-@pytest.mark.skipif(not (V1 / ds.INDEX_FILE).exists(), reason="data/v1이 아직 없다")
-def test_v1_dataset():
-    index, splits = check_dataset(V1, expect_total=2000)
+@pytest.mark.skipif(not (V2 / ds.INDEX_FILE).exists(), reason="data/v2가 아직 없다")
+def test_v2_dataset():
+    index, splits = check_dataset(V2, expect_total=2000)
+    # 이동 제어기로 만든 데이터: 명령이 바뀌고 멈춤 구간이 있다
+    assert (index.n_waypoints >= 2).all()
+    assert index.stop_frac.mean() > 0.05
     counts = index.fault_class.value_counts().to_dict()
     assert counts == EPISODES_PER_CLASS
     # 클래스 비율 유지

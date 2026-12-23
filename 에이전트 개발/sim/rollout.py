@@ -34,6 +34,9 @@ from shared import paths
 from shared.dataset import LOG_FIELDS, field_shape
 from sim.faults import FaultInjector, FaultSpec
 
+#: 제어기 콜백: (시각, (x, y, yaw), 제어 주기) → (vx, vy, wz).
+Controller = Callable[[float, tuple[float, float, float], float], tuple[float, float, float]]
+
 
 @dataclass
 class EpisodeConfig:
@@ -42,7 +45,10 @@ class EpisodeConfig:
     Attributes:
         seed: 속도 명령과 센서 노이즈의 시드.
         fault: 주입할 고장.
-        command: 속도 명령 (vx, vy, wz). None이면 SPEC 6.1 범위에서 뽑는다.
+        command: 고정 속도 명령 (vx, vy, wz). None이면 SPEC 6.1 범위에서 뽑는다.
+            ``controller``가 있으면 쓰지 않는다.
+        controller: 제어 주기마다 ``controller(t, pose, dt) -> (vx, vy, wz)``로 명령을
+            정하는 함수 (예: ``sim.navigation.RouteFollower``).
         duration: 최대 길이 (초).
         noise_level: 센서 노이즈 배율. 0이면 노이즈 없음.
         stop_on_fall: 넘어지면 멈출지 여부.
@@ -52,6 +58,7 @@ class EpisodeConfig:
     seed: int = 0
     fault: FaultSpec = field(default_factory=FaultSpec)
     command: tuple[float, float, float] | None = None
+    controller: Controller | None = None
     duration: float = 10.0
     noise_level: float = 1.0
     stop_on_fall: bool = True
@@ -259,6 +266,16 @@ class Go1Sim:
         sd = self.data.sensordata
         return np.array([1.0 if sd[a] > 0 else 0.0 for a in self._contact_adr])
 
+    def pose(self) -> tuple[float, float, float]:
+        """월드 좌표의 몸통 위치와 방향 (x, y, yaw)."""
+        w, x, y, z = self.data.qpos[3:7]
+        yaw = math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
+        return (float(self.data.qpos[0]), float(self.data.qpos[1]), yaw)
+
+    def mech_power(self) -> float:
+        """관절 기계 출력 Σ|τ·q̇| (W). 참값으로 계산한다."""
+        return float(np.abs(self.data.actuator_force * self.data.qvel[6:18]).sum())
+
     def is_fallen(self) -> bool:
         """SPEC 6.1의 낙상 정의를 충족하면 True."""
         return self.up_z() < ch.FALL_UP_Z_MIN or self.height() < ch.FALL_HEIGHT_MIN
@@ -288,7 +305,12 @@ class Go1Sim:
             에피소드 기록.
         """
         rng = np.random.default_rng(cfg.seed)
-        command = cfg.command if cfg.command is not None else sample_command(rng)
+        if cfg.controller is not None:
+            command: tuple[float, float, float] = (0.0, 0.0, 0.0)
+        elif cfg.command is not None:
+            command = cfg.command
+        else:
+            command = sample_command(rng)
         cmd = np.asarray(command, dtype=np.float64)
         noise = ch.NOISE_SCALES
         level = cfg.noise_level
@@ -314,6 +336,10 @@ class Go1Sim:
                     fall_t = t
                 if fall_t is not None and cfg.stop_on_fall and t >= fall_t + cfg.post_fall_s:
                     break
+
+                pose = self.pose()
+                if cfg.controller is not None:
+                    cmd = np.asarray(cfg.controller(t, pose, ch.CTRL_DT), dtype=np.float64)
 
                 linvel = d.sensordata[self._linvel_adr : self._linvel_adr + 3].copy()
                 gyro = d.sensordata[self._gyro_adr : self._gyro_adr + 3].copy()
@@ -341,6 +367,8 @@ class Go1Sim:
                     "command": cmd,
                     "linvel_true": linvel,
                     "gyro_true": gyro,
+                    "pose": pose,
+                    "mech_power": self.mech_power(),
                     "height": self.height(),
                     "up_z": self.up_z(),
                     "contact": self.contacts(),

@@ -74,19 +74,22 @@ flowchart LR
 
 결과: 2,000 에피소드 13초, 낙상 270개(13.5%), NaN 0. v1은 속도 명령이 고정이라 P3에서 v2로 바꾼다. 형식과 코드는 그대로 쓴다.
 
-### P3. 이동 제어와 배터리
+### P3. 이동 제어와 배터리 ✅
 
-- [ ] `sim/navigation.py`: 목적지 → 속도 명령 (SPEC 6.2), 명령 변화 제한
-- [ ] 제자리 회전($v_x=0$, $\omega_z\ne0$)이 되는지 확인하고 결과에 따라 SPEC 6.2 확정
-- [ ] `sim/battery.py`: 소비 전력, 잔량, 충전 (SPEC 6.3)
-- [ ] `sim/rollout.py`: 에피소드 중 명령을 바꿀 수 있게 확장 (제어기 콜백)
-- [ ] `sim/generate.py`: v2 데이터 (무작위 목적지 2~4개, 멈춤 0~3초)
-- [ ] 테스트: 목적지 도착, 정지 명령 시 속도 0, 배터리 감소·충전, 명령 변화 제한
+- [x] `sim/navigation.py`: 목적지 → 속도 명령 (SPEC 6.2), 명령 변화 제한
+- [x] 제자리 회전($v_x=0$, $\omega_z\ne0$)이 되는지 확인하고 결과에 따라 SPEC 6.2 확정
+- [x] `sim/battery.py`: 소비 전력, 잔량, 충전 (SPEC 6.3)
+- [x] `sim/rollout.py`: 에피소드 중 명령을 바꿀 수 있게 확장 (제어기 콜백)
+- [x] `sim/generate.py`: v2 데이터 (무작위 목적지 2~4개, 멈춤 0~3초)
+- [x] 테스트: 목적지 도착, 정지 명령 시 속도 0, 배터리 감소·충전, 명령 변화 제한
+
+결과: 사각형 경로 정상 20/20 완주·정지, v2 2,000 에피소드(걷기 73%·회전 15%·멈춤 12%, 낙상 18.8%). 사용자가 경로 영상 확인.
 
 **검증**
 
 ```powershell
 pytest tests/test_navigation.py tests/test_battery.py
+python -m sim.navigation --check
 python -m sim.render --route square --seed 0 --out data/preview_route.mp4
 python -m sim.generate --episodes 50 --out data/smoke_v2 --mode navigation
 python -m sim.generate --episodes 2000 --out data/v2 --mode navigation

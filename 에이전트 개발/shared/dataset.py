@@ -38,6 +38,8 @@ LOG_FIELDS: Final[dict[str, tuple[str, ...]]] = {
     # 아래는 시뮬레이터만 아는 값. 모델 입력에는 쓰지 않는다 (SPEC 6.4).
     "linvel_true": ("x", "y", "z"),
     "gyro_true": ("x", "y", "z"),
+    "pose": ("x", "y", "yaw"),  # 월드 좌표의 몸통 위치(m)와 방향(rad)
+    "mech_power": (),  # 관절 기계 출력 Σ|τ·q̇| (W), 참값 기준. 배터리 모델용
     "height": (),
     "up_z": (),
     "contact": SIM_LEGS,  # 이름으로 저장하므로 화면 순서로 바꿀 때 이름을 쓴다
