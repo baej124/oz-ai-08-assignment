@@ -1,44 +1,64 @@
-# SPEC: 4족보행 로봇 관제·이상 탐지 웹서비스
+# SPEC: 4족보행 로봇 관제·모니터링 대시보드
 
 | 항목 | 내용 |
 |---|---|
 | 서비스 이름 | 보행 관제실 (가칭) |
-| 저장소 이름 | `quadruped-monitor` |
-| 작성일 | 2026-12-23 |
+| 저장소 위치 | `homework/에이전트 개발/` (프로젝트 이름 `quadruped-monitor`) |
+| 작성일 | 2026-12-23 (주제 변경 반영) |
 | 관련 문서 | 화면 규칙은 `DESIGN.md`, 개발 순서는 `PLAN.md` |
 
 문서끼리 내용이 다르면 기능·데이터·API는 이 문서를, 화면은 `DESIGN.md`를 따른다.
 
 ## 1. 개요
 
-MuJoCo에서 만든 4족보행 로봇(Unitree Go1)의 센서 로그를 실시간처럼 재생하면서, AI가 이상을 탐지하고 원인을 분류하고 낙상을 미리 경고하는 관제 웹서비스다. 이상이 끝나면 LLM이 탐지 결과를 근거로 진단 리포트를 쓴다.
+여러 대의 4족보행 로봇(Unitree Go1, MuJoCo 시뮬레이션)이 가상 창고를 순찰한다. 관리자는 **웹 대시보드**에서 로봇마다 현재 위치, 배터리, 작업 상태, 작업 로그를 원격으로 확인하고 정지·재개·충전소 귀환·목적지 지정 명령을 내린다. 백엔드는 로봇에서 들어오는 센서 데이터로 AI 이상 탐지를 돌려, 고장 난 로봇을 대시보드에 표시하고 원인 후보를 보여준다.
 
-**사용자:** 로봇의 상태를 책임지는 운용 담당자. 로봇 공학 전문가가 아닐 수 있다.
+**사용자**
+
+| 역할 | 할 수 있는 일 |
+|---|---|
+| 관리자 (`admin`) | 모든 화면 보기, 원격 명령, 시연 초기화 |
+| 조회자 (`viewer`) | 모든 화면 보기. 명령 버튼은 보이지 않는다 |
 
 **사용자가 답을 얻어야 하는 질문**
 
-1. 지금 로봇이 정상인가?
-2. 곧 넘어지는가?
-3. 어느 관절의 무슨 문제인가?
-4. 무엇부터 점검해야 하는가?
+1. 로봇들이 지금 어디에 있고 무엇을 하고 있나?
+2. 배터리가 부족하거나 연결이 끊긴 로봇이 있나?
+3. 이상이 생긴 로봇은 어느 것이고, 어느 관절의 무슨 문제인가?
+4. 언제 무슨 일이 있었고, 누가 어떤 명령을 내렸나?
 
 ### 이번 버전에 포함하지 않는 것
 
-실시간 고장 주입, 여러 로봇 동시 관제, 휴머노이드, 실물 로봇 연결, 로그인, 공개 URL 배포
+실물 로봇 연결, 공개 URL 배포, 장애물 회피와 경로 계획(목적지까지 직선 이동), 로봇 간 충돌, 휴머노이드, 회원 가입·비밀번호 변경, 모바일 앱, LLM 진단 리포트
+
+### 원래 계획에서 바뀐 점
+
+처음 계획은 "로봇 1대의 녹화 로그를 재생하며 이상을 탐지하는 서비스"였다. 과제 조건(웹서비스 기술)에 맞춰 아래처럼 바꿨다.
+
+| 항목 | 처음 계획 | 바뀐 계획 |
+|---|---|---|
+| 대상 | 로봇 1대, 녹화 재생 | 로봇 4대, 실시간 시뮬레이션 |
+| 화면 중심 | 로봇 영상과 발자국 기록 | 창고 지도, 로봇 목록, 작업 로그 |
+| 제어 | 재생·일시정지만 | 정지, 재개, 충전소 귀환, 목적지 지정 |
+| 인증 | 없음 | 로그인(JWT), 관리자·조회자 권한 |
+| AI | 이상 탐지, 고장 분류, 낙상 예측, LLM 리포트 | 이상 탐지, 고장 분류, 낙상 예측 (LLM 제외) |
+| 재사용 | — | P0~P2의 정책·시뮬레이션·고장 주입·데이터 형식 |
 
 ## 2. 사용 흐름
 
-1. 시나리오 목록에서 하나를 고른다. (예: "앞왼쪽 무릎 모터 약화")
-2. 로봇 영상과 센서 차트가 함께 흐르고, 이상 점수와 낙상 위험이 갱신된다.
-3. 이상이 감지되면 알림이 뜨고 이벤트가 기록된다.
-4. 이벤트를 열어 원인 후보, 의심 관절, 근거 센서를 확인한다.
-5. 진단 리포트를 생성해 점검 순서를 읽는다.
+1. 관리자가 로그인한다.
+2. 관제 화면에서 창고 지도 위의 로봇 4대와 로봇 목록(상태, 배터리, 작업)을 본다.
+3. 로봇 하나를 고르면 상세 패널에 위치, 속도, 배터리, 발자국 기록, AI 상태가 나온다.
+4. 지도를 클릭해 목적지를 지정하거나, 정지·재개·귀환 명령을 보낸다. 명령 결과가 작업 로그에 남는다.
+5. 배터리가 부족하면 경고가 뜨고, 기준 아래로 떨어지면 로봇이 스스로 충전소로 돌아간다.
+6. 시연 시나리오에 따라 한 로봇에 고장이 생기면 "이상 감지"가 뜨고, 원인 후보와 의심 관절을 확인한다.
+7. 작업 로그 화면에서 기간·로봇·종류로 걸러 지난 기록을 본다.
 
 ## 3. 사전 검증 결과
 
-보행 정책이 동작하지 않으면 프로젝트 전체가 막히므로 문서 작성 전에 먼저 실행해 확인했다.
+### 3.1 보행 정책 (처음 계획 때 검증)
 
-**검증 환경:** Linux CPU, Python 3.13, `mujoco 4.2.0`, `onnxruntime 1.29.0`. Windows에서는 아직 실행하지 않았다.
+**검증 환경:** Linux CPU, Python 3.13, `mujoco 4.2.0`, `onnxruntime 1.29.0`
 
 **정책 출처:** [Happynood/quant-control-bench](https://github.com/Happynood/quant-control-bench) (MIT)
 
@@ -50,94 +70,104 @@ MuJoCo에서 만든 4족보행 로봇(Unitree Go1)의 센서 로그를 실시간
 
 **고장 주입 결과** (조건당 20회, 3초에 주입, 이후 7초 관찰)
 
-| 고장 | 강도 | 낙상 | 주입 후 낙상까지 중앙값 | 속도 추종 오차 (정상 0.065) |
+| 고장 | 강도 | 낙상 (Linux) | 낙상 (Windows, P1) | 주입 후 낙상까지 중앙값 (Linux / Windows) |
 |---|---|---|---|---|
-| 모터 약화 | 50% | 0/20 | 해당 없음 | 0.080 |
-| 모터 약화 | 70% | 0/20 | 해당 없음 | 0.109 |
-| 모터 약화 | 90% | 7/20 | 1.72초 | 0.189 |
-| 관절 마찰 | +5 N·m | 0/20 | 해당 없음 | 0.101 |
-| 관절 마찰 | +15 N·m | 1/20 | 1.98초 | 0.147 |
-| IMU 편향 | 0.4 | 0/20 | 해당 없음 | 0.321 |
-| IMU 편향 | 0.6 | 14/20 | 1.81초 | 0.444 |
-| 외란 | 2 m/s | 4/20 | 0.35초 | 0.411 |
-| 외란 | 3 m/s | 13/20 | 0.28초 | 1.507 |
+| 모터 약화 | 50% | 0/20 | 0/20 | 해당 없음 |
+| 모터 약화 | 70% | 0/20 | 6/20 | 해당 없음 / 3.85초 |
+| 모터 약화 | 90% | 7/20 | 15/20 | 1.72초 / 1.10초 |
+| 관절 마찰 | +5 N·m | 0/20 | 0/20 | 해당 없음 |
+| 관절 마찰 | +15 N·m | 1/20 | 6/20 | 1.98초 / 1.06초 |
+| IMU 편향 | 0.4 | 0/20 | 0/20 | 해당 없음 |
+| IMU 편향 | 0.6 | 14/20 | 13/20 | 1.81초 / 1.96초 |
+| 외란 | 2 m/s | 4/20 | 8/20 | 0.35초 / 0.32초 |
+| 외란 | 3 m/s | 13/20 | 11/20 | 0.28초 / 0.26초 |
+
+Windows 측정은 대상 관절과 속도 명령을 시드로 무작위로 정했다. 사전 검증과 조건이 완전히 같지 않아 모터 약화·마찰의 낙상 수가 다르다. 숫자를 맞추지 않고 그대로 기록한다.
+
+### 3.2 정지 명령 (주제 변경 때 검증)
+
+- 정책에 속도 명령 (0, 0, 0)을 주면 네 발을 모두 디딘 채 서 있다. 10초 동안 이동 거리 0.00 m.
+- 걷다가 명령을 0으로 바꿔도 넘어지지 않았다.
+- 그래서 정지는 별도 제어기 없이 **속도 명령을 0으로 두는 것**으로 구현한다.
 
 **설계에 반영한 점**
 
 - 정책이 약한 고장을 스스로 보상한다. 그래서 낙상만으로는 고장을 알 수 없고, 이상 탐지가 따로 필요하다.
-- 고장에 의한 낙상은 대체로 1초 이상 여유가 있어 예측 구간을 1초로 잡는다.
-- 외란에 의한 낙상은 0.3초 안팎에 끝난다. 밀리기 전에는 예측할 근거가 없으므로 **낙상 예측 지표를 고장과 외란으로 나눠 보고한다.**
-- 마찰은 낙상으로 거의 이어지지 않고 모터 약화와 증상이 비슷하다. 두 클래스의 혼동을 혼동 행렬로 확인한다.
+- 외란에 의한 낙상은 0.3초 안팎에 끝나 미리 경고할 근거가 없다. 낙상 예측 지표는 고장과 외란으로 나눠 보고한다.
+- 실시간 운용에서는 속도 명령이 계속 바뀌고 멈춤 구간도 있다. 학습 데이터도 같은 이동 제어기로 만들어야 정상 동작을 이상으로 오인하지 않는다 (6.3).
 
 ## 4. 기능 요구사항
 
 | ID | 기능 | 완료 조건 |
 |---|---|---|
-| F1 | 시나리오 목록 | 최소 6개 시나리오를 이름, 길이, 설명과 함께 표시 |
-| F2 | 실시간 재생 | 영상과 차트의 시간 차이가 150 ms 이내. 일시정지·재개·처음부터 지원 |
-| F3 | 이상 탐지 | 0.1초마다 이상 점수 갱신, 임계값과 함께 표시 |
-| F4 | 고장 분류 | 5개 클래스 확률과 의심 관절 표시 |
-| F5 | 낙상 예측 | 향후 1초 안에 넘어질 확률을 0.1초마다 표시 |
-| F6 | 이벤트 기록 | 이상 시작·종료, 최고 점수, 분류 결과를 DB에 저장하고 다시 조회 가능 |
-| F7 | 진단 리포트 | 이벤트마다 생성. LLM이 실패해도 템플릿 리포트가 반드시 나옴 |
-| F8 | 정답 비교 | 토글을 켜면 실제 고장 시점과 종류를 표시. 기본값은 꺼짐 |
-| F9 | 모델 성능 | 테스트셋 지표와 한계를 한 화면에 표시 |
+| F1 | 로그인과 권한 | 관리자·조회자 로그인. 토큰 없이 API·WebSocket에 접근하면 401. 조회자의 명령 요청은 403 |
+| F2 | 로봇 목록 | 4대의 이름, 상태, 배터리, 현재 작업, 마지막 수신 시각을 1초 이내 지연으로 표시 |
+| F3 | 위치 지도 | 창고 지도 위에 로봇 위치와 방향을 5 Hz 이상으로 갱신. 최근 60초 이동 자취, 순찰 경로, 충전소 표시 |
+| F4 | 배터리 | 잔량(%), 예상 남은 시간 표시. 20% 미만 경고, 10% 미만 자동 귀환, 충전소에서 충전 |
+| F5 | 원격 제어 | 정지, 재개, 충전소 귀환, 목적지 지정(지도 클릭). 로봇의 수락·완료·실패 응답을 화면과 로그에 표시 |
+| F6 | 작업 로그 | 상태 변화, 명령, 배터리 경고, 이상 이벤트, 연결 끊김을 DB에 저장. 로봇·종류·기간으로 걸러 조회 |
+| F7 | 연결 상태 | 로봇 데이터가 2초 넘게 오지 않으면 "연결 끊김"으로 표시하고 로그에 남김 |
+| F8 | 이상 탐지 | 로봇마다 0.1초마다 이상 점수 갱신. 이상이면 지도·목록·상세에 표시 |
+| F9 | 고장 분류·낙상 예측 | 원인 후보 5개 클래스 확률, 의심 관절, 1초 내 낙상 확률 표시 |
+| F10 | 로봇 상세 | 선택한 로봇의 발자국 기록, 관절 토크, AI 상태, 최근 로그 |
+| F11 | 모델 성능 | 테스트셋 지표와 한계를 한 화면에 표시 |
+| F12 | 시연 시나리오 | 정해진 시각에 정해진 로봇에 고장을 주입하는 시나리오 파일. 관리자가 시연 초기화 가능 |
 
 ## 5. 아키텍처
 
 ```mermaid
 flowchart LR
   subgraph offline["오프라인 (내 PC의 .venv)"]
-    SIM["MuJoCo + 보행 정책<br/>고장 주입"] --> DS[("에피소드 Parquet")]
+    NAV["MuJoCo + 보행 정책<br/>+ 이동 제어기 + 고장 주입"] --> DS[("에피소드 Parquet")]
     DS --> TR["PyTorch 학습·평가"]
     TR --> OX["ONNX 모델<br/>+ thresholds.json"]
-    SIM --> SC["시연 시나리오<br/>MP4 + Parquet"]
   end
   subgraph compose["Docker Compose"]
-    WEB["web<br/>nginx + React"]
+    FLEET["fleet<br/>로봇 4대 시뮬레이터"]
     API["api<br/>FastAPI + ONNX Runtime"]
     DB[("SQLite")]
-    WEB -- "REST / WebSocket" --> API
+    WEB["web<br/>nginx + React"]
+    FLEET -- "장치 WebSocket<br/>텔레메트리 ↑ 명령 ↓" --> API
+    WEB -- "REST + 대시보드 WebSocket" --> API
     API --> DB
   end
   OX --> API
-  SC --> WEB
-  SC --> API
-  API -- "OpenAI 호환 API" --> LLM["상용 API 또는 Ollama"]
 ```
 
-**시뮬레이션과 렌더링은 컨테이너에 넣지 않는다.** 컨테이너 안에서 MuJoCo 화면을 그리려면 별도 그래픽 설정이 필요하고, 시연에는 결과 파일만 있으면 되기 때문이다.
+**왜 `fleet`을 따로 두는가:** 실제 관제 시스템에서 로봇은 서버 밖의 장치다. 시뮬레이터를 별도 서비스로 두고 장치 WebSocket으로만 통신하게 하면, 나중에 실물 로봇으로 바꿔도 API와 화면을 고치지 않아도 된다. `fleet`은 화면을 그리지 않으므로 컨테이너 안에서 MuJoCo를 그래픽 설정 없이 돌릴 수 있다.
 
 ### 구성 요소
 
 | 구성 요소 | 책임 | 기술 |
 |---|---|---|
-| `sim` | 보행, 고장 주입, 로그·영상 생성 | MuJoCo, ONNX Runtime |
+| `sim` | 보행, 이동 제어, 배터리, 고장 주입, 학습 데이터 생성 | MuJoCo, ONNX Runtime |
+| `fleet` | 로봇 4대를 실시간으로 돌리고 API와 통신 | `sim` + asyncio, websockets |
 | `ml` | 윈도우 생성, 학습, 평가, ONNX 변환 | PyTorch 2.x, scikit-learn |
-| `api` | 재생, 추론, 이벤트 판정, 리포트 | FastAPI, SQLModel, SQLite |
+| `api` | 인증, REST, WebSocket, AI 추론, 상태 판정, 로그 저장 | FastAPI, SQLModel, SQLite, PyJWT |
 | `web` | 관제 화면 | React, TypeScript, Vite, uPlot |
 
-학습과 서빙이 다른 전처리를 쓰는 사고를 막기 위해 **정규화는 ONNX 그래프 안에 넣고**, 채널 순서는 `shared/channels.py` 한 곳에서만 정의한다.
+학습과 서빙이 다른 전처리를 쓰는 사고를 막기 위해 **정규화는 ONNX 그래프 안에 넣고**, 채널 순서는 `shared/channels.py` 한 곳에서만 정의한다. 장치 메시지 형식도 `shared/`에 Pydantic 모델로 한 번만 정의하고 `fleet`과 `api`가 함께 쓴다.
 
 ### 디렉터리
 
 ```text
-quadruped-monitor/
+에이전트 개발/
 ├─ SPEC.md  DESIGN.md  PLAN.md  README.md  THIRD_PARTY_NOTICES.md
 ├─ docker-compose.yml  .env.example  pyproject.toml
-├─ shared/        # 채널 순서, 클래스, 공용 스키마
-├─ sim/           # rollout.py  faults.py  generate.py  render.py
+├─ shared/        # 채널 순서, 클래스, 데이터 형식, 장치 메시지 스키마
+├─ sim/           # rollout.py  faults.py  navigation.py  battery.py  generate.py  render.py
+├─ fleet/         # main.py  robot.py  scenario.py  Dockerfile
 ├─ ml/            # windows.py  models.py  train.py  evaluate.py  export.py
-├─ api/           # main.py  routers/  services/  db.py  Dockerfile
+├─ api/           # main.py  auth.py  routers/  services/  db.py  Dockerfile
 ├─ web/           # src/  nginx.conf  Dockerfile
 ├─ assets/go1/    # 정책 ONNX, 장면 XML, STL
 ├─ artifacts/     # 학습된 ONNX, thresholds.json, metrics.json
-├─ scenarios/     # 시연용 MP4, Parquet, scenarios.json
+├─ scenarios/     # 창고 지도와 시연 시나리오 (JSON)
 ├─ data/          # 학습 데이터 (git 제외)
 └─ tests/
 ```
 
-## 6. 데이터
+## 6. 시뮬레이션과 데이터
 
 ### 6.1 시뮬레이션 설정
 
@@ -146,7 +176,6 @@ quadruped-monitor/
 | 물리 스텝 / 제어 주기 | 0.004초 / 0.02초 (50 Hz, 제어 1회당 물리 5스텝) |
 | 목표 관절각 | $q^{*} = q_0 + 0.5\,a$ |
 | 초기 자세 | keyframe `home` |
-| 속도 명령 | $v_x\in[0.4,1.2]$, $v_y\in[-0.3,0.3]$, $\omega_z\in[-0.5,0.5]$, 에피소드 동안 고정 |
 | 센서 노이즈 | 균등분포. 관절각 0.03, 관절속도 1.5, 자이로 0.2, 중력 0.05, 선속도 0.1 |
 | 낙상 정의 | 몸통 up 벡터 z < 0.5 또는 몸통 높이 < 0.15 m |
 
@@ -154,7 +183,34 @@ quadruped-monitor/
 
 **관절 순서는 FR, FL, RR, RL이다.** 화면은 FL, FR, RL, RR 순서로 배치하므로 이름으로 매핑하고 인덱스를 직접 쓰지 않는다.
 
-### 6.2 고장 주입
+### 6.2 이동 제어기 `sim/navigation.py`
+
+목적지 좌표를 받아 속도 명령 $(v_x, v_y, \omega_z)$를 만든다. 경로 계획 없이 목적지를 향해 직선으로 간다.
+
+| 항목 | 값 |
+|---|---|
+| 속도 명령 범위 | $v_x\in\{0\}\cup[0.4,1.0]$, $v_y=0$, $\omega_z\in[-0.5,0.5]$ |
+| 방향 제어 | $\omega_z = \mathrm{clip}(1.5\,e_\psi, \pm0.5)$, $e_\psi$는 목적지 방향과의 각도 차 |
+| 속도 | 거리 2 m 이상이면 1.0, 그 아래는 거리에 비례해 줄이되 최소 0.4. $|e_\psi|>60°$이면 0.4 |
+| 도착 | 거리 0.3 m 이내면 도착, 명령 0 |
+| 명령 변화 제한 | $v_x$ 1.0 m/s², $\omega_z$ 2.0 rad/s² (급격한 변화 방지) |
+
+- 정책은 $v_x \ge 0.4$에서 학습됐으므로 제자리 회전이 되는지 P2에서 확인한다. 안 되면 최소 회전 반경을 지켜 돌아간다.
+- 위치는 시뮬레이터의 몸통 좌표를 쓴다. 실제 로봇이라면 위치 추정이 필요하지만 이번 범위가 아니다.
+
+### 6.3 배터리 모델 `sim/battery.py`
+
+실제 Go1 배터리 사양이 아니라 **시연용 가정값**이다. 화면에도 "시연용 배터리 모델"이라고 적는다.
+
+| 항목 | 값 |
+|---|---|
+| 용량 | 100 Wh (가정) |
+| 소비 전력 | 기본 60 W + 관절 기계 출력 $\sum_j |\tau_j \dot q_j|$ |
+| 시연 배속 | 5배 (완충에서 약 8~10분이면 바닥나도록) |
+| 충전 | 충전소에서 초당 1% |
+| 경고 / 자동 귀환 | 20% 미만 / 10% 미만 |
+
+### 6.4 고장 주입
 
 | 클래스 | 주입 방법 | 강도 범위 |
 |---|---|---|
@@ -165,19 +221,20 @@ quadruped-monitor/
 | `push` | 몸통 수평 속도에 순간 변화 $s$ m/s | $s\in[1,4]$ |
 
 - 대상 관절은 허벅지와 무릎 8개로 한정한다.
-- 주입 시점은 2~6초 사이에서 무작위로 정한다.
+- 학습 데이터에서 주입 시점은 2~6초 사이 무작위. 실제 주입은 그 이후 첫 제어 프레임이며, 라벨에는 실제 주입 시각을 쓴다.
 - 편향이 더해진 IMU 값은 정책 입력과 저장 로그에 똑같이 들어간다.
 
-### 6.3 데이터 규모와 분할
+### 6.5 학습 데이터 (v2)
 
-- 정상 600개, 고장별 350개, 합계 2,000 에피소드. 에피소드당 최대 10초
-- 검증 환경에서 에피소드 하나에 약 0.13초가 걸렸다. PC에 따라 달라진다.
+P2에서 만든 v1은 에피소드마다 속도 명령이 고정이었다. 실시간 운용과 분포를 맞추기 위해 **v2는 이동 제어기로 만든다.**
+
+- 에피소드마다 무작위 목적지 2~4개를 차례로 가고, 목적지 사이에 0~3초 멈춘다.
+- 정상 600개, 고장별 350개, 합계 2,000 에피소드. 에피소드당 최대 10초.
 - **에피소드 단위**로 train 70%, validation 15%, test 15%. 클래스 비율을 유지한다. 같은 에피소드의 윈도우가 두 분할에 들어가면 테스트가 실패해야 한다.
-- 시연 시나리오는 test 분할에서만 고른다.
 
-### 6.4 모델 입력
+### 6.6 모델 입력
 
-윈도우 길이 $W=64$(1.28초), 추론 간격 5스텝(0.1초). 가장 느린 보행에서도 두 주기 이상이 들어간다.
+윈도우 길이 $W=64$(1.28초), 추론 간격 5스텝(0.1초).
 
 | 채널 | 개수 |
 |---|---|
@@ -190,9 +247,9 @@ quadruped-monitor/
 | 속도 명령 | 3 |
 | **합계** | **57** |
 
-시뮬레이터만 아는 값(실제 선속도, 몸통 높이, 발 접촉)은 모델에 넣지 않는다. 실제 로봇에서 바로 얻기 어려운 값이라 성능이 부풀려진다. 발 접촉은 화면 표시에만 쓴다.
+시뮬레이터만 아는 값(실제 선속도, 몸통 높이, 발 접촉)은 모델에 넣지 않는다. 발 접촉은 화면 표시에만 쓴다.
 
-### 6.5 라벨
+### 6.7 라벨
 
 윈도우 마지막 시점 $t$를 기준으로 정한다.
 
@@ -223,7 +280,7 @@ $$\mathcal{L}=\mathcal{L}_{\text{fault}}+\lambda_j\,m_t\,\mathcal{L}_{\text{join
 - $\mathcal{L}_{\text{fall}}$은 양성 가중치를 둔 BCE. 초기값 $\lambda_j=\lambda_f=1$
 - 임계값 $\tau_f$는 validation에서 정한다.
 
-**선택 이유와 한계:** 인코더를 공유하면 CPU 추론이 한 번으로 끝난다. 대신 과제끼리 간섭할 수 있어, 낙상 성능이 떨어지면 $\lambda_f$를 먼저 조정한다. TCN 구조의 참고 논문은 Bai et al., 2018 ([arXiv:1803.01271](https://arxiv.org/abs/1803.01271))이다.
+참고 논문: Bai et al., 2018 ([arXiv:1803.01271](https://arxiv.org/abs/1803.01271))
 
 ### 7.3 평가
 
@@ -236,146 +293,209 @@ $$\mathcal{L}=\mathcal{L}_{\text{fault}}+\lambda_j\,m_t\,\mathcal{L}_{\text{join
 | 고장 분류 | Macro-F1 | 0.85 이상 |
 | 의심 관절 | Top-1 정확도 | 0.80 이상 |
 | 낙상 예측 (고장) | 낙상 에피소드 Recall | 0.80 이상 |
-| 낙상 예측 (고장) | 경고 선행 시간 중앙값 | 0.5초 이상 |
 | 낙상 예측 (외란) | Recall, 선행 시간 | 목표 없이 결과만 보고 |
 
-- 낙상 예측은 "몸통 기울기가 기준을 넘으면 경고"하는 단순 규칙과 비교한다. 모델이 규칙보다 낫지 않다면 그대로 보고한다.
+- 낙상 예측은 "몸통 기울기가 기준을 넘으면 경고"하는 단순 규칙과 비교한다.
 - 이상 탐지와 분류 성능은 고장 강도 구간별로도 나눠 보고한다.
+- **실시간 오경보 확인:** `fleet`을 고장 없이 10분 돌려 이상 이벤트 수를 센다 (P8).
 
-## 8. 실시간 판정 규칙
+## 8. 로봇 상태와 판정 규칙
+
+### 8.1 동작 상태 (로봇이 보고)
+
+| 상태 | 뜻 |
+|---|---|
+| `idle` 대기 | 할 일 없이 서 있음 |
+| `patrolling` 순찰 중 | 시나리오의 순찰 경로를 돎 |
+| `moving` 이동 중 | 관리자가 지정한 목적지로 감 |
+| `returning` 귀환 중 | 충전소로 감 (명령 또는 배터리 10% 미만) |
+| `charging` 충전 중 | 충전소에서 충전. 100%가 되면 이전 작업으로 돌아감 |
+| `stopped` 정지 | 관리자가 정지시킴. 재개 명령을 기다림 |
+| `fallen` 넘어짐 | 낙상 정의를 충족. 모든 이동 명령 거부 |
+
+### 8.2 경고 상태 (서버가 판정)
 
 | 상태 | 조건 |
 |---|---|
+| 연결 끊김 | 마지막 텔레메트리 후 2초 초과 |
 | 낙상 위험 | 낙상 확률 > $\tau_f$ 가 2회 연속 |
 | 이상 감지 | 이상 점수 > $\tau_a$ 가 3회 연속 |
-| 정상 | 위 둘 다 아님 |
-| 준비 중 | 재생 후 첫 1.28초 (윈도우가 차기 전) |
-| 넘어짐 | 낙상 정의를 충족. 추론 중단 |
+| 배터리 부족 | 잔량 20% 미만 |
+| 준비 중 | 데이터가 64프레임 쌓이기 전 (AI 판정 없음) |
 
-- 조건이 겹치면 넘어짐, 낙상 위험, 이상 감지 순으로 우선한다.
-- 이상 감지나 낙상 위험이 되면 이벤트를 열고, 2초 동안 정상이면 닫는다. 넘어지거나 재생이 끝나도 닫는다.
-- 고장 종류는 이벤트가 열린 뒤 확률의 평균으로 정하고, 1초 후 확정한다. 그 전에는 "분석 중"으로 표시한다.
+- 화면에 하나만 보여야 하면 연결 끊김 > 넘어짐 > 낙상 위험 > 이상 감지 > 배터리 부족 > 동작 상태 순으로 고른다.
+- `charging`, `fallen` 상태에서는 AI 판정을 하지 않는다.
+- 이상 감지나 낙상 위험이 되면 이상 이벤트를 열고, 2초 동안 정상이면 닫는다. 넘어지거나 연결이 끊겨도 닫는다.
+- 고장 종류는 이벤트가 열린 뒤 확률의 평균으로 정하고 1초 후 확정한다. 그 전에는 "분석 중"이다.
 - 이상 점수는 높은데 분류가 `normal`이면 "알 수 없는 이상"으로 표시한다.
-- "넘어짐" 판정에는 시뮬레이터의 몸통 높이를 쓴다. AI 입력이 아니라 화면 상태 표시용이다.
+
+### 8.3 명령 처리
+
+| 명령 | 받을 수 있는 상태 | 결과 |
+|---|---|---|
+| `stop` | `fallen` 외 모두 | `stopped` |
+| `resume` | `stopped`, `idle` | 정지 전 작업, 없으면 순찰 |
+| `return_to_dock` | `fallen`, `charging` 외 | `returning` |
+| `goto` (x, y) | `fallen`, `charging` 외, 지도 범위 안 | `moving`, 도착하면 `idle` |
+
+명령마다 `command_id`가 있고 로봇은 `accepted` 또는 `rejected`(사유 포함)로 응답한다. 3초 안에 응답이 없으면 `timeout`이다. 목적지에 도착하면 `completed`를 보낸다.
 
 ## 9. API
 
-### REST
+### 9.1 인증
 
-| 메서드 | 경로 | 설명 |
-|---|---|---|
-| GET | `/api/health` | 모델·DB·LLM 설정 상태 |
-| GET | `/api/scenarios` | 시나리오 목록 |
-| GET | `/api/scenarios/{id}` | 상세. 정답은 `include_truth=true`일 때만 포함 |
-| GET | `/api/events` | 이벤트 목록. `scenario_id`, `limit` 지원 |
-| GET | `/api/events/{id}` | 이벤트 상세와 최신 리포트 |
-| POST | `/api/events/{id}/report` | 리포트 생성. 본문 `{"provider": "api" \| "local"}` |
-| GET | `/api/metrics` | 테스트셋 지표 |
+- `POST /api/auth/login` `{"username", "password"}` → `{"access_token", "role", "expires_in"}`
+- JWT(HS256), 만료 8시간. 비밀키와 계정은 환경 변수에서 읽는다.
+- 비밀번호는 해시(bcrypt)로만 저장한다.
+- REST는 `Authorization: Bearer`, 대시보드 WebSocket은 연결 직후 첫 메시지 `{"type": "auth", "token"}`으로 인증한다. 3초 안에 인증하지 않으면 끊는다.
+- 장치 WebSocket은 로봇별 장치 토큰(환경 변수)으로 인증한다.
+
+### 9.2 REST
+
+| 메서드 | 경로 | 권한 | 설명 |
+|---|---|---|---|
+| POST | `/api/auth/login` | 없음 | 로그인 |
+| GET | `/api/auth/me` | 로그인 | 내 정보 |
+| GET | `/api/health` | 없음 | 모델·DB 상태, 연결된 로봇 수 |
+| GET | `/api/map` | 로그인 | 창고 크기, 충전소, 순찰 경로 |
+| GET | `/api/robots` | 로그인 | 로봇 목록과 최신 상태 |
+| GET | `/api/robots/{id}` | 로그인 | 상세, 최신 AI 결과 |
+| GET | `/api/robots/{id}/trail` | 로그인 | 최근 이동 자취. `seconds` 지원 (최대 600) |
+| POST | `/api/robots/{id}/commands` | 관리자 | 명령. 본문 `{"action", "target"}` |
+| GET | `/api/commands` | 로그인 | 명령 기록. `robot_id`, `limit` |
+| GET | `/api/logs` | 로그인 | 작업 로그. `robot_id`, `kind`, `level`, `since`, `until`, `limit`, `cursor` |
+| GET | `/api/anomalies/{id}` | 로그인 | 이상 이벤트 상세와 근거 |
+| GET | `/api/metrics` | 로그인 | 테스트셋 지표 |
+| POST | `/api/demo/reset` | 관리자 | 시연 초기화 |
 
 오류 형식은 `{"error": {"code": "...", "message": "..."}}`로 통일한다.
 
-### WebSocket `/ws/runs/{scenario_id}`
+### 9.3 장치 WebSocket `/ws/device/{robot_id}` (`fleet` ↔ `api`)
 
-클라이언트가 보내는 메시지: `{"type": "pause" | "resume" | "restart"}`
-
-서버는 0.1초마다 센서 5프레임과 추론 결과를 묶어 보낸다.
+로봇 → 서버, 0.1초마다:
 
 ```json
 {
-  "type": "tick",
-  "seq": 42,
-  "t": 4.2,
-  "state": "anomaly",
+  "type": "telemetry", "seq": 1042, "t": 104.2,
+  "pose": {"x": 12.4, "y": 6.1, "yaw": 1.57},
+  "velocity": {"vx": 0.82, "wz": 0.10},
+  "mode": "patrolling", "task": {"kind": "patrol", "waypoint": 3},
+  "battery": {"percent": 63.5, "power_w": 148.2},
   "samples": {
-    "t": [4.12, 4.14, 4.16, 4.18, 4.20],
-    "q": [[0.0]], "tau": [[0.0]], "gyro": [[0.0]], "gravity": [[0.0]],
+    "t": [104.12, 104.14, 104.16, 104.18, 104.20],
+    "q": [[0.0]], "dq": [[0.0]], "tau": [[0.0]], "q_target": [[0.0]],
+    "gyro": [[0.0]], "gravity": [[0.0]], "command": [[0.0]],
     "contact": [[1, 0, 0, 1]]
-  },
-  "inference": {
-    "anomaly_score": 1.84,
-    "anomaly_threshold": 1.10,
-    "fault_probs": {"normal": 0.05, "motor_weak": 0.81, "joint_friction": 0.09, "imu_bias": 0.02, "push": 0.03},
-    "joint_probs": {"FL_calf": 0.77},
-    "fall_prob": 0.22,
-    "fall_threshold": 0.50,
-    "latency_ms": 3.1
   }
 }
 ```
 
-위 숫자는 형식을 보여주는 예시다. 배열은 줄여 적었으며 실제로는 5프레임이 들어간다. `contact` 순서는 FL, FR, RL, RR이다. 준비 중에는 `inference`가 `null`이다.
+배열은 줄여 적었다. 실제로는 5프레임이 들어간다. 관절 배열은 시뮬레이터 순서, `contact`는 FL, FR, RL, RR 순서다.
 
-그 외 메시지: `event_opened`, `event_updated`, `event_closed`, `run_ended`, `error`
+서버 → 로봇: `{"type": "command", "command_id", "action", "target"}`
+로봇 → 서버: `{"type": "command_result", "command_id", "status": "accepted" | "rejected" | "completed", "reason"}`
+그 외: `{"type": "mode_changed", "from", "to", "reason"}`, `{"type": "fallen"}`
 
-**시간 기준은 서버의 `t`다.** 화면은 영상 시간이 150 ms 넘게 어긋날 때만 영상을 맞춘다. 연결이 끊기면 처음부터 다시 재생한다.
+### 9.4 대시보드 WebSocket `/ws/dashboard`
 
-## 10. 저장 구조
+서버 → 화면:
 
-**events:** `id`, `scenario_id`, `run_id`, `opened_t`, `closed_t`, `peak_anomaly`, `peak_fall_prob`, `fault_class`, `fault_confidence`, `suspect_joint`, `evidence_json`, `fell`, `created_at`
+| 메시지 | 주기 | 내용 |
+|---|---|---|
+| `fleet` | 0.2초 | 로봇마다 위치, 방향, 상태, 경고, 배터리, 작업, 마지막 수신 시각 |
+| `detail` | 0.1초 | 구독한 로봇 1대의 센서 5프레임과 AI 결과 |
+| `log` | 발생 시 | 새 작업 로그 한 줄 |
+| `command_update` | 발생 시 | 명령 상태 변화 |
 
-**reports:** `id`, `event_id`, `source`(`api`·`local`·`template`), `model`, `content_json`, `created_at`
+화면 → 서버: `{"type": "subscribe", "robot_id"}` (상세를 볼 로봇, 한 번에 1대)
 
-## 11. LLM 진단 리포트
-
-상용 API와 Ollama를 모두 **OpenAI 호환 API**로 호출한다. 클라이언트는 하나만 두고 주소, 키, 모델 이름만 바꾼다.
-
-**입력:** 이벤트의 탐지 결과만 넣는다(분류 확률, 의심 관절, 오차가 큰 센서, 최고 낙상 확률, 낙상 여부). 시나리오 이름과 정답은 넣지 않는다.
-
-**출력:**
+AI 결과 형식:
 
 ```json
 {
-  "summary": "두 문장 이내 요약",
-  "likely_cause": "가장 가능성 높은 원인",
-  "evidence": ["입력에 있는 수치를 인용한 근거"],
-  "checks": [{"order": 1, "action": "점검할 일", "reason": "이유"}],
-  "uncertainty": "확신할 수 없는 부분"
+  "anomaly_score": 1.84, "anomaly_threshold": 1.10,
+  "fault_probs": {"normal": 0.05, "motor_weak": 0.81, "joint_friction": 0.09, "imu_bias": 0.02, "push": 0.03},
+  "joint_probs": {"FL_calf": 0.77},
+  "fall_prob": 0.22, "fall_threshold": 0.50,
+  "latency_ms": 3.1
 }
 ```
 
-**처리 순서**
+**연결이 끊기면** 화면은 1, 2, 4, 8초 간격으로 다시 연결하고, 다시 연결되면 REST로 목록과 최근 로그를 다시 받는다.
 
-1. LLM 호출 (제한 시간 30초)
-2. Pydantic으로 형식 검증. 실패하면 한 번만 재시도
-3. 그래도 실패하면 규칙 기반 템플릿으로 생성하고 `source`를 `template`으로 저장
+## 10. 저장 구조
 
-화면에는 리포트를 누가 썼는지(모델 이름 또는 템플릿)를 항상 표시한다.
+| 테이블 | 열 |
+|---|---|
+| `users` | `id`, `username`, `password_hash`, `role` |
+| `robots` | `id`, `name`, `dock_slot`, `created_at` |
+| `telemetry` | `robot_id`, `t`, `x`, `y`, `yaw`, `battery`, `mode`, `created_at` (1초에 1행으로 줄여 저장, 24시간 보관) |
+| `commands` | `id`, `robot_id`, `user_id`, `action`, `target_json`, `status`, `reason`, `created_at`, `updated_at` |
+| `logs` | `id`, `robot_id`, `kind`, `level`, `message`, `data_json`, `created_at` |
+| `anomalies` | `id`, `robot_id`, `opened_at`, `closed_at`, `peak_anomaly`, `peak_fall_prob`, `fault_class`, `fault_confidence`, `suspect_joint`, `evidence_json`, `fell` |
+
+`logs.kind`: `mode`, `command`, `battery`, `anomaly`, `connection`, `system`. `level`: `info`, `warning`, `danger`.
+
+## 11. 시나리오 파일 `scenarios/warehouse.json`
+
+```json
+{
+  "map": {"width": 24.0, "height": 16.0, "docks": [{"slot": 1, "x": 2.0, "y": 2.0}]},
+  "robots": [
+    {"id": "go1-a", "name": "A호", "start": {"x": 3, "y": 3, "yaw": 0},
+     "patrol": [[3, 3], [20, 3], [20, 13], [3, 13]]}
+  ],
+  "faults": [
+    {"robot_id": "go1-c", "at_s": 90, "kind": "motor_weak", "severity": 0.8, "joint": "FL_calf"}
+  ]
+}
+```
+
+- 로봇 4대, 충전소 4칸. 예시는 줄여 적었다.
+- 시연 시나리오는 고장 1건(모터 약화, 낙상 없음)과 외란 1건을 넣는다. 정확한 값은 P5에서 실제로 돌려보고 정한다.
 
 ### 환경 변수
 
 ```dotenv
-LLM_API_BASE_URL=
-LLM_API_KEY=
-LLM_API_MODEL=
-LLM_LOCAL_BASE_URL=http://host.docker.internal:11434/v1
-LLM_LOCAL_MODEL=
-LLM_TIMEOUT_S=30
+JWT_SECRET=
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=
+VIEWER_USERNAME=viewer
+VIEWER_PASSWORD=
+DEVICE_TOKENS=go1-a:...,go1-b:...,go1-c:...,go1-d:...
 DATABASE_URL=sqlite:////data/app.db
+SCENARIO=scenarios/warehouse.json
+BATTERY_SPEEDUP=5
 ```
 
-키가 비어 있어도 서비스는 실행돼야 한다. `.env`는 git에 올리지 않는다.
+`.env`는 git에 올리지 않는다. 비밀번호나 비밀키가 비어 있으면 api는 시작하지 않고 이유를 출력한다.
 
 ## 12. 비기능 요구사항
 
 | 항목 | 기준 |
 |---|---|
 | 실행 | `docker compose up --build` 한 번으로 실행, GPU 불필요 |
-| 추론 지연 | 갱신 1회당 p95 50 ms 이하 (CPU) |
-| 오프라인 시연 | 인터넷이 없어도 리포트까지 동작 (템플릿 사용). 글꼴도 로컬에 포함 |
+| 실시간성 | 로봇 4대가 실시간(시뮬레이션 1초 = 실제 1초)으로 돈다. 제어 주기 지연 p95 20 ms 이하 |
+| 추론 지연 | 로봇 4대 합쳐 0.1초 갱신 1회당 p95 50 ms 이하 (CPU) |
+| 화면 지연 | 로봇 데이터 수신부터 화면 갱신까지 p95 300 ms 이하 |
+| 보안 | 비밀번호 해시 저장, 토큰 없는 접근 차단, 명령 API는 관리자만. 비밀 값은 코드·로그·커밋에 남기지 않음 |
+| 오프라인 시연 | 인터넷 없이 동작. 글꼴도 로컬에 포함 |
 | 재현성 | 모든 생성·학습 코드가 시드를 받고, 의존성 버전을 고정 |
-| 코드 | 타입 힌트, Docstring, 예외 처리. `ruff`와 `pytest` 통과 |
-| 라이선스 | 정책(MIT)과 Go1 모델(BSD-3-Clause) 고지를 포함 |
+| 코드 | 타입 힌트, Docstring, 예외 처리. `ruff`, `pytest`, `eslint`, `tsc` 통과 |
+| 라이선스 | 정책(MIT), Go1 모델(BSD-3-Clause), MuJoCo Playground(Apache-2.0) 고지 포함 |
 
 ## 13. 한계
 
 - 모든 데이터가 시뮬레이션이다. 실물 로봇에서 같은 성능이 나온다고 주장할 수 없다.
-- 고장 모델은 단순화돼 있다. 실제 마모처럼 서서히 진행되는 고장이나 복합 고장은 다루지 않는다.
-- 로봇 1종, 정책 1개, 평지만 사용한다. 정책이 바뀌면 정상 보행 패턴도 바뀌므로 다시 학습해야 한다.
+- 위치는 시뮬레이터의 참값이다. 실제 로봇의 위치 추정 오차를 다루지 않는다.
+- 배터리 모델은 시연용 가정값이다.
+- 목적지까지 직선으로 가며 장애물과 로봇 간 충돌을 다루지 않는다.
+- 고장 모델은 단순화돼 있다. 서서히 진행되는 고장이나 복합 고장은 다루지 않는다.
 - 오토인코더는 학습 범위를 벗어난 정상 동작도 이상으로 볼 수 있다.
 
 ## 14. 참고 자료
 
 - MuJoCo Playground, 2025: [arXiv:2502.08844](https://arxiv.org/abs/2502.08844)
-- Go1 보행 환경 코드: [mujoco_playground/go1/joystick.py](https://github.com/google-deepmind/mujoco_playground/blob/main/mujoco_playground/_src/locomotion/go1/joystick.py)
 - Go1 모델: [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie)
 - 보행 정책: [quant-control-bench](https://github.com/Happynood/quant-control-bench)
+- FastAPI WebSocket: <https://fastapi.tiangolo.com/advanced/websockets/>
