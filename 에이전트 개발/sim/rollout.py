@@ -31,27 +31,8 @@ import onnxruntime as ort
 
 from shared import channels as ch
 from shared import paths
+from shared.dataset import LOG_FIELDS, field_shape
 from sim.faults import FaultInjector, FaultSpec
-
-#: 프레임마다 저장하는 배열과 그 모양 (프레임 축 제외).
-LOG_FIELDS: dict[str, tuple[int, ...]] = {
-    "t": (),
-    "q": (12,),  # 측정 관절각 (노이즈 포함)
-    "dq": (12,),  # 측정 관절속도 (노이즈 포함)
-    "tau": (12,),  # 액추에이터 토크 (N·m)
-    "q_target": (12,),  # 목표 관절각 q*
-    "action": (12,),
-    "gyro": (3,),  # 측정 자이로 (노이즈 포함)
-    "gravity": (3,),  # 측정 중력 방향 (노이즈·IMU 편향 포함)
-    "command": (3,),
-    # 아래는 시뮬레이터만 아는 값. 모델 입력에는 쓰지 않는다 (SPEC 6.4).
-    "linvel_true": (3,),
-    "gyro_true": (3,),
-    "height": (),
-    "up_z": (),
-    "contact": (4,),  # 시뮬레이터 다리 순서 FR, FL, RR, RL
-    "fault_active": (),
-}
 
 
 @dataclass
@@ -318,7 +299,7 @@ class Go1Sim:
         self.reset()
         injector = FaultInjector(self.model, cfg.fault)
         n_max = int(round(cfg.duration / ch.CTRL_DT))
-        buf = {k: np.zeros((n_max, *shape)) for k, shape in LOG_FIELDS.items()}
+        buf = {k: np.zeros((n_max, *field_shape(k))) for k in LOG_FIELDS}
         last_action = np.zeros(12)
         fall_t: float | None = None
         d = self.data

@@ -91,10 +91,10 @@ python -m sim.render --fault none --seed 0 --out data/preview.mp4
 
 ### P2. 데이터 생성
 
-- [ ] `sim/generate.py`: 여러 프로세스로 에피소드를 생성해 Parquet 저장
-- [ ] 에피소드 단위 분할 파일 `splits.json` 생성
-- [ ] 클래스별 개수, 낙상 비율, 강도 분포 요약 출력
-- [ ] 테스트: 분할 간 에피소드 중복 없음, NaN 없음
+- [x] `sim/generate.py`: 여러 프로세스로 에피소드를 생성해 Parquet 저장
+- [x] 에피소드 단위 분할 파일 `splits.json` 생성
+- [x] 클래스별 개수, 낙상 비율, 강도 분포 요약 출력
+- [x] 테스트: 분할 간 에피소드 중복 없음, NaN 없음
 
 **검증**
 
