@@ -1,0 +1,674 @@
+{
+ "items": [
+  {
+   "id": 74,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "D호의 이상 이벤트가 끝났습니다 (2.1초 동안)",
+   "data": {
+    "anomaly_id": 16
+   },
+   "created_at": "2026-12-23T08:04:31.935+00:00"
+  },
+  {
+   "id": 73,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 16
+   },
+   "created_at": "2026-12-23T08:04:30.823+00:00"
+  },
+  {
+   "id": 72,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 16
+   },
+   "created_at": "2026-12-23T08:04:29.822+00:00"
+  },
+  {
+   "id": 71,
+   "robot_id": "go1-a",
+   "kind": "battery",
+   "level": "info",
+   "message": "A호가 충전을 마치고 순찰 중 상태가 됐습니다",
+   "data": {
+    "from": "charging",
+    "to": "patrolling"
+   },
+   "created_at": "2026-12-23T08:04:23.199+00:00"
+  },
+  {
+   "id": 70,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "D호의 이상 이벤트가 끝났습니다 (2.0초 동안)",
+   "data": {
+    "anomaly_id": 15
+   },
+   "created_at": "2026-12-23T08:04:04.532+00:00"
+  },
+  {
+   "id": 69,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 15
+   },
+   "created_at": "2026-12-23T08:04:03.522+00:00"
+  },
+  {
+   "id": 68,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 15
+   },
+   "created_at": "2026-12-23T08:04:02.533+00:00"
+  },
+  {
+   "id": 67,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "D호의 이상 이벤트가 끝났습니다 (2.1초 동안)",
+   "data": {
+    "anomaly_id": 14
+   },
+   "created_at": "2026-12-23T08:03:42.935+00:00"
+  },
+  {
+   "id": 66,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 14
+   },
+   "created_at": "2026-12-23T08:03:41.829+00:00"
+  },
+  {
+   "id": 65,
+   "robot_id": "go1-c",
+   "kind": "battery",
+   "level": "warning",
+   "message": "C호의 배터리가 20% 아래로 떨어졌습니다 (20%)",
+   "data": {
+    "percent": 19.99
+   },
+   "created_at": "2026-12-23T08:03:41.760+00:00"
+  },
+  {
+   "id": 64,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 14
+   },
+   "created_at": "2026-12-23T08:03:40.833+00:00"
+  },
+  {
+   "id": 63,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "D호의 이상 이벤트가 끝났습니다 (2.2초 동안)",
+   "data": {
+    "anomaly_id": 13
+   },
+   "created_at": "2026-12-23T08:03:26.327+00:00"
+  },
+  {
+   "id": 62,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 13
+   },
+   "created_at": "2026-12-23T08:03:25.132+00:00"
+  },
+  {
+   "id": 61,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 13
+   },
+   "created_at": "2026-12-23T08:03:24.133+00:00"
+  },
+  {
+   "id": 60,
+   "robot_id": "go1-b",
+   "kind": "battery",
+   "level": "info",
+   "message": "B호가 충전을 마치고 순찰 중 상태가 됐습니다",
+   "data": {
+    "from": "charging",
+    "to": "patrolling"
+   },
+   "created_at": "2026-12-23T08:02:56.779+00:00"
+  },
+  {
+   "id": 59,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "D호의 이상 이벤트가 끝났습니다 (2.2초 동안)",
+   "data": {
+    "anomaly_id": 12
+   },
+   "created_at": "2026-12-23T08:02:50.434+00:00"
+  },
+  {
+   "id": 58,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 12
+   },
+   "created_at": "2026-12-23T08:02:49.231+00:00"
+  },
+  {
+   "id": 57,
+   "robot_id": "go1-a",
+   "kind": "battery",
+   "level": "info",
+   "message": "A호가 충전을 시작했습니다",
+   "data": {
+    "from": "returning",
+    "to": "charging"
+   },
+   "created_at": "2026-12-23T08:02:48.299+00:00"
+  },
+  {
+   "id": 56,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 12
+   },
+   "created_at": "2026-12-23T08:02:48.231+00:00"
+  },
+  {
+   "id": 55,
+   "robot_id": "go1-a",
+   "kind": "battery",
+   "level": "warning",
+   "message": "A호가 배터리 부족으로 충전소로 돌아갑니다",
+   "data": {
+    "from": "patrolling",
+    "to": "returning"
+   },
+   "created_at": "2026-12-23T08:02:27.739+00:00"
+  },
+  {
+   "id": 54,
+   "robot_id": "go1-a",
+   "kind": "battery",
+   "level": "warning",
+   "message": "A호의 배터리가 20% 아래로 떨어졌습니다 (20%)",
+   "data": {
+    "percent": 19.99
+   },
+   "created_at": "2026-12-23T08:01:31.959+00:00"
+  },
+  {
+   "id": 53,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "D호의 이상 이벤트가 끝났습니다 (4.0초 동안)",
+   "data": {
+    "anomaly_id": 11
+   },
+   "created_at": "2026-12-23T08:01:28.330+00:00"
+  },
+  {
+   "id": 52,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 11
+   },
+   "created_at": "2026-12-23T08:01:25.331+00:00"
+  },
+  {
+   "id": 51,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 11
+   },
+   "created_at": "2026-12-23T08:01:24.333+00:00"
+  },
+  {
+   "id": 50,
+   "robot_id": "go1-b",
+   "kind": "battery",
+   "level": "info",
+   "message": "B호가 충전을 시작했습니다",
+   "data": {
+    "from": "returning",
+    "to": "charging"
+   },
+   "created_at": "2026-12-23T08:01:23.760+00:00"
+  },
+  {
+   "id": 49,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "A호의 이상 이벤트가 끝났습니다 (3.8초 동안)",
+   "data": {
+    "anomaly_id": 10
+   },
+   "created_at": "2026-12-23T08:01:16.436+00:00"
+  },
+  {
+   "id": 48,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "A호: 관절 마찰 증가 가능성이 가장 높습니다 (뒤오른쪽 무릎 의심, 확률 68%)",
+   "data": {
+    "anomaly_id": 10
+   },
+   "created_at": "2026-12-23T08:01:13.635+00:00"
+  },
+  {
+   "id": 47,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "A호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 10
+   },
+   "created_at": "2026-12-23T08:01:12.631+00:00"
+  },
+  {
+   "id": 46,
+   "robot_id": "go1-b",
+   "kind": "battery",
+   "level": "warning",
+   "message": "B호가 배터리 부족으로 충전소로 돌아갑니다",
+   "data": {
+    "from": "patrolling",
+    "to": "returning"
+   },
+   "created_at": "2026-12-23T08:01:07.839+00:00"
+  },
+  {
+   "id": 45,
+   "robot_id": "go1-b",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "B호의 이상 이벤트가 끝났습니다 (2.7초 동안)",
+   "data": {
+    "anomaly_id": 9
+   },
+   "created_at": "2026-12-23T08:00:20.127+00:00"
+  },
+  {
+   "id": 44,
+   "robot_id": "go1-b",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "B호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 9
+   },
+   "created_at": "2026-12-23T08:00:18.428+00:00"
+  },
+  {
+   "id": 43,
+   "robot_id": "go1-b",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "B호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 9
+   },
+   "created_at": "2026-12-23T08:00:17.428+00:00"
+  },
+  {
+   "id": 42,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "A호의 이상 이벤트가 끝났습니다 (2.2초 동안)",
+   "data": {
+    "anomaly_id": 8
+   },
+   "created_at": "2026-12-23T08:00:12.437+00:00"
+  },
+  {
+   "id": 41,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "D호의 이상 이벤트가 끝났습니다 (2.7초 동안)",
+   "data": {
+    "anomaly_id": 7
+   },
+   "created_at": "2026-12-23T08:00:12.039+00:00"
+  },
+  {
+   "id": 40,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "A호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 8
+   },
+   "created_at": "2026-12-23T08:00:11.232+00:00"
+  },
+  {
+   "id": 39,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 7
+   },
+   "created_at": "2026-12-23T08:00:10.330+00:00"
+  },
+  {
+   "id": 38,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "A호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 8
+   },
+   "created_at": "2026-12-23T08:00:10.223+00:00"
+  },
+  {
+   "id": 37,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 7
+   },
+   "created_at": "2026-12-23T08:00:09.322+00:00"
+  },
+  {
+   "id": 36,
+   "robot_id": "go1-b",
+   "kind": "battery",
+   "level": "warning",
+   "message": "B호의 배터리가 20% 아래로 떨어졌습니다 (20%)",
+   "data": {
+    "percent": 19.99
+   },
+   "created_at": "2026-12-23T08:00:07.960+00:00"
+  },
+  {
+   "id": 35,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "D호의 이상 이벤트가 끝났습니다 (2.0초 동안)",
+   "data": {
+    "anomaly_id": 6
+   },
+   "created_at": "2026-12-23T07:59:15.427+00:00"
+  },
+  {
+   "id": 34,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 6
+   },
+   "created_at": "2026-12-23T07:59:14.431+00:00"
+  },
+  {
+   "id": 33,
+   "robot_id": "go1-d",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "D호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 6
+   },
+   "created_at": "2026-12-23T07:59:13.433+00:00"
+  },
+  {
+   "id": 32,
+   "robot_id": "go1-d",
+   "kind": "battery",
+   "level": "info",
+   "message": "D호가 충전을 마치고 순찰 중 상태가 됐습니다",
+   "data": {
+    "from": "charging",
+    "to": "patrolling"
+   },
+   "created_at": "2026-12-23T07:58:37.699+00:00"
+  },
+  {
+   "id": 31,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "A호의 이상 이벤트가 끝났습니다 (3.3초 동안)",
+   "data": {
+    "anomaly_id": 5
+   },
+   "created_at": "2026-12-23T07:57:57.733+00:00"
+  },
+  {
+   "id": 30,
+   "robot_id": "go1-c",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "C호의 이상 이벤트가 끝났습니다 (59.1초 동안)",
+   "data": {
+    "anomaly_id": 3
+   },
+   "created_at": "2026-12-23T07:57:55.533+00:00"
+  },
+  {
+   "id": 29,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "A호: 외부 충격 가능성이 가장 높습니다 (확률 68%)",
+   "data": {
+    "anomaly_id": 5
+   },
+   "created_at": "2026-12-23T07:57:55.421+00:00"
+  },
+  {
+   "id": 28,
+   "robot_id": "go1-c",
+   "kind": "mode",
+   "level": "danger",
+   "message": "C호가 넘어졌습니다",
+   "data": {
+    "from": "patrolling",
+    "to": "fallen"
+   },
+   "created_at": "2026-12-23T07:57:55.419+00:00"
+  },
+  {
+   "id": 27,
+   "robot_id": "go1-a",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "A호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 5
+   },
+   "created_at": "2026-12-23T07:57:54.434+00:00"
+  },
+  {
+   "id": 26,
+   "robot_id": "go1-b",
+   "kind": "anomaly",
+   "level": "info",
+   "message": "B호의 이상 이벤트가 끝났습니다 (2.5초 동안)",
+   "data": {
+    "anomaly_id": 4
+   },
+   "created_at": "2026-12-23T07:57:21.222+00:00"
+  },
+  {
+   "id": 25,
+   "robot_id": "go1-b",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "B호: 원인을 특정할 수 없는 이상입니다",
+   "data": {
+    "anomaly_id": 4
+   },
+   "created_at": "2026-12-23T07:57:19.728+00:00"
+  },
+  {
+   "id": 24,
+   "robot_id": "go1-b",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "B호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 4
+   },
+   "created_at": "2026-12-23T07:57:18.732+00:00"
+  },
+  {
+   "id": 23,
+   "robot_id": "go1-b",
+   "kind": "command",
+   "level": "info",
+   "message": "admin이 B호의 작업을 재개시켰습니다",
+   "data": {
+    "command_id": "c581ffeac11b"
+   },
+   "created_at": "2026-12-23T07:57:16.600+00:00"
+  },
+  {
+   "id": 22,
+   "robot_id": "go1-d",
+   "kind": "battery",
+   "level": "info",
+   "message": "D호가 충전을 시작했습니다",
+   "data": {
+    "from": "returning",
+    "to": "charging"
+   },
+   "created_at": "2026-12-23T07:57:01.760+00:00"
+  },
+  {
+   "id": 21,
+   "robot_id": "go1-d",
+   "kind": "command",
+   "level": "warning",
+   "message": "D호가 명령을 거절했습니다: 지금 상태에서는 받을 수 없는 명령입니다.",
+   "data": {
+    "command_id": "196ad61a01bf",
+    "reason": "invalid_state"
+   },
+   "created_at": "2026-12-23T07:57:01.620+00:00"
+  },
+  {
+   "id": 20,
+   "robot_id": "go1-c",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "C호: 모터 약화 가능성이 가장 높습니다 (앞왼쪽 무릎 의심, 확률 100%)",
+   "data": {
+    "anomaly_id": 3
+   },
+   "created_at": "2026-12-23T07:56:57.428+00:00"
+  },
+  {
+   "id": 19,
+   "robot_id": "go1-c",
+   "kind": "anomaly",
+   "level": "warning",
+   "message": "C호에서 이상을 감지했습니다",
+   "data": {
+    "anomaly_id": 3
+   },
+   "created_at": "2026-12-23T07:56:56.430+00:00"
+  },
+  {
+   "id": 18,
+   "robot_id": "go1-a",
+   "kind": "command",
+   "level": "info",
+   "message": "admin이 A호의 작업을 재개시켰습니다",
+   "data": {
+    "command_id": "fecb63fe10bb"
+   },
+   "created_at": "2026-12-23T07:56:51.599+00:00"
+  },
+  {
+   "id": 17,
+   "robot_id": "go1-a",
+   "kind": "command",
+   "level": "info",
+   "message": "admin이 A호를 정지시켰습니다",
+   "data": {
+    "command_id": "7f978ff5f1c7"
+   },
+   "created_at": "2026-12-23T07:56:41.599+00:00"
+  },
+  {
+   "id": 16,
+   "robot_id": "go1-b",
+   "kind": "mode",
+   "level": "info",
+   "message": "B호: 이동 중 → 대기",
+   "data": {
+    "from": "moving",
+    "to": "idle"
+   },
+   "created_at": "2026-12-23T07:56:40.381+00:00"
+  },
+  {
+   "id": 15,
+   "robot_id": "go1-b",
+   "kind": "command",
+   "level": "info",
+   "message": "B호가 목적지에 도착했습니다",
+   "data": null,
+   "created_at": "2026-12-23T07:56:40.380+00:00"
+  }
+ ],
+ "next_cursor": null
+}

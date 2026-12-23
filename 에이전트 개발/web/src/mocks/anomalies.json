@@ -1,0 +1,772 @@
+{
+ "items": [
+  {
+   "id": 16,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T08:04:29.821+00:00",
+   "closed_at": "2026-12-23T08:04:31.934+00:00",
+   "peak_anomaly": 0.23746484518051147,
+   "peak_fall_prob": 0.3241899609565735,
+   "fault_class": "unknown",
+   "fault_confidence": 0.8288141272284768,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.8369,
+     "motor_weak": 0.1184,
+     "joint_friction": 0.0428,
+     "imu_bias": 0.0009,
+     "push": 0.0011
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 1.0674
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.6596
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.6434
+     },
+     {
+      "channel": "gravity.y",
+      "error": 0.6409
+     },
+     {
+      "channel": "tau.RL_thigh",
+      "error": 0.5747
+     }
+    ],
+    "joint_probs": {
+     "RR_thigh": 0.5707,
+     "RL_thigh": 0.1635,
+     "FL_thigh": 0.0806
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 15,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T08:04:02.532+00:00",
+   "closed_at": "2026-12-23T08:04:04.531+00:00",
+   "peak_anomaly": 0.2514134645462036,
+   "peak_fall_prob": 0.1276613473892212,
+   "fault_class": "unknown",
+   "fault_confidence": 0.6788911006667397,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.7664,
+     "motor_weak": 0.1624,
+     "joint_friction": 0.07,
+     "imu_bias": 0.0005,
+     "push": 0.0007
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.9705
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.7265
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6176
+     },
+     {
+      "channel": "dq.FL_hip",
+      "error": 0.5634
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 0.5457
+     }
+    ],
+    "joint_probs": {
+     "RR_thigh": 0.6047,
+     "RL_thigh": 0.1961,
+     "FL_thigh": 0.066
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 14,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T08:03:40.832+00:00",
+   "closed_at": "2026-12-23T08:03:42.934+00:00",
+   "peak_anomaly": 0.25979286432266235,
+   "peak_fall_prob": 0.2660055458545685,
+   "fault_class": "unknown",
+   "fault_confidence": 0.983526267788627,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.9905,
+     "motor_weak": 0.0084,
+     "joint_friction": 0.001,
+     "imu_bias": 0.0,
+     "push": 0.0
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.9017
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 0.7583
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6481
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.6334
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.5553
+     }
+    ],
+    "joint_probs": {
+     "FL_thigh": 0.3674,
+     "RL_thigh": 0.2343,
+     "RR_thigh": 0.2277
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 13,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T08:03:24.132+00:00",
+   "closed_at": "2026-12-23T08:03:26.326+00:00",
+   "peak_anomaly": 0.24234068393707275,
+   "peak_fall_prob": 0.32128798961639404,
+   "fault_class": "unknown",
+   "fault_confidence": 0.932778537273407,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.9646,
+     "motor_weak": 0.0213,
+     "joint_friction": 0.0128,
+     "imu_bias": 0.0011,
+     "push": 0.0003
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.8608
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.7814
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.6783
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6456
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 0.6425
+     }
+    ],
+    "joint_probs": {
+     "FL_thigh": 0.3016,
+     "FR_thigh": 0.2894,
+     "RL_thigh": 0.2147
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 12,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T08:02:48.230+00:00",
+   "closed_at": "2026-12-23T08:02:50.433+00:00",
+   "peak_anomaly": 0.24359466135501862,
+   "peak_fall_prob": 0.23913896083831787,
+   "fault_class": "unknown",
+   "fault_confidence": 0.9880011460997842,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.9917,
+     "motor_weak": 0.0076,
+     "joint_friction": 0.0007,
+     "imu_bias": 0.0,
+     "push": 0.0
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.8608
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.8108
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6103
+     },
+     {
+      "channel": "gravity.y",
+      "error": 0.6016
+     },
+     {
+      "channel": "dq.FL_hip",
+      "error": 0.5842
+     }
+    ],
+    "joint_probs": {
+     "RL_thigh": 0.3788,
+     "FL_thigh": 0.343,
+     "RR_thigh": 0.1901
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 11,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T08:01:24.332+00:00",
+   "closed_at": "2026-12-23T08:01:28.329+00:00",
+   "peak_anomaly": 0.24726681411266327,
+   "peak_fall_prob": 0.2576650083065033,
+   "fault_class": "unknown",
+   "fault_confidence": 0.87105577100407,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.8264,
+     "motor_weak": 0.1019,
+     "joint_friction": 0.0685,
+     "imu_bias": 0.0023,
+     "push": 0.001
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.9525
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.7254
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6705
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.6383
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 0.6031
+     }
+    ],
+    "joint_probs": {
+     "RL_thigh": 0.4026,
+     "RR_thigh": 0.2301,
+     "FL_thigh": 0.1756
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 10,
+   "robot_id": "go1-a",
+   "opened_at": "2026-12-23T08:01:12.630+00:00",
+   "closed_at": "2026-12-23T08:01:16.436+00:00",
+   "peak_anomaly": 0.26371461153030396,
+   "peak_fall_prob": 0.3837941884994507,
+   "fault_class": "joint_friction",
+   "fault_confidence": 0.6817717931487344,
+   "suspect_joint": "RR_calf",
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.7145,
+     "motor_weak": 0.0312,
+     "joint_friction": 0.2521,
+     "imu_bias": 0.002,
+     "push": 0.0002
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.8761
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.6572
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.6402
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 0.6208
+     },
+     {
+      "channel": "dq.FL_hip",
+      "error": 0.5863
+     }
+    ],
+    "joint_probs": {
+     "RR_calf": 0.2997,
+     "RL_thigh": 0.1992,
+     "RR_thigh": 0.179
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 9,
+   "robot_id": "go1-b",
+   "opened_at": "2026-12-23T08:00:17.428+00:00",
+   "closed_at": "2026-12-23T08:00:20.126+00:00",
+   "peak_anomaly": 0.25072741508483887,
+   "peak_fall_prob": 0.14075276255607605,
+   "fault_class": "unknown",
+   "fault_confidence": 0.8065956397490068,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.9094,
+     "motor_weak": 0.0649,
+     "joint_friction": 0.0254,
+     "imu_bias": 0.0001,
+     "push": 0.0001
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.9749
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.714
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 0.6629
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.633
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6222
+     }
+    ],
+    "joint_probs": {
+     "FR_thigh": 0.3475,
+     "RR_thigh": 0.249,
+     "RL_thigh": 0.2161
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 8,
+   "robot_id": "go1-a",
+   "opened_at": "2026-12-23T08:00:10.222+00:00",
+   "closed_at": "2026-12-23T08:00:12.436+00:00",
+   "peak_anomaly": 0.23462991416454315,
+   "peak_fall_prob": 0.32893848419189453,
+   "fault_class": "unknown",
+   "fault_confidence": 0.9396393461660906,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.9689,
+     "motor_weak": 0.0184,
+     "joint_friction": 0.0126,
+     "imu_bias": 0.0001,
+     "push": 0.0
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.9015
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.6523
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 0.6494
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.6112
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.5951
+     }
+    ],
+    "joint_probs": {
+     "FR_thigh": 0.2715,
+     "RL_thigh": 0.2574,
+     "RR_thigh": 0.2236
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 7,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T08:00:09.321+00:00",
+   "closed_at": "2026-12-23T08:00:12.035+00:00",
+   "peak_anomaly": 0.2526600658893585,
+   "peak_fall_prob": 0.28173357248306274,
+   "fault_class": "unknown",
+   "fault_confidence": 0.71022729575634,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.8815,
+     "motor_weak": 0.0669,
+     "joint_friction": 0.0494,
+     "imu_bias": 0.0008,
+     "push": 0.0015
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.902
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.7713
+     },
+     {
+      "channel": "gravity.y",
+      "error": 0.6307
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6117
+     },
+     {
+      "channel": "dq.FL_hip",
+      "error": 0.6075
+     }
+    ],
+    "joint_probs": {
+     "FL_thigh": 0.3398,
+     "RL_thigh": 0.2353,
+     "RR_thigh": 0.1953
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 6,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T07:59:13.432+00:00",
+   "closed_at": "2026-12-23T07:59:15.426+00:00",
+   "peak_anomaly": 0.24046266078948975,
+   "peak_fall_prob": 0.26551035046577454,
+   "fault_class": "unknown",
+   "fault_confidence": 0.4560894397172061,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.6296,
+     "motor_weak": 0.0591,
+     "joint_friction": 0.2799,
+     "imu_bias": 0.0301,
+     "push": 0.0013
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.8527
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.6817
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6632
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.627
+     },
+     {
+      "channel": "dq.FL_hip",
+      "error": 0.6119
+     }
+    ],
+    "joint_probs": {
+     "FR_thigh": 0.6568,
+     "RR_thigh": 0.0838,
+     "FL_thigh": 0.072
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 5,
+   "robot_id": "go1-a",
+   "opened_at": "2026-12-23T07:57:54.433+00:00",
+   "closed_at": "2026-12-23T07:57:57.732+00:00",
+   "peak_anomaly": 1.2256789207458496,
+   "peak_fall_prob": 0.5935389399528503,
+   "fault_class": "push",
+   "fault_confidence": 0.6840819274114189,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.7215,
+     "motor_weak": 0.043,
+     "joint_friction": 0.0055,
+     "imu_bias": 0.0087,
+     "push": 0.2213
+    },
+    "top_channels": [
+     {
+      "channel": "tau.FL_thigh",
+      "error": 1.7151
+     },
+     {
+      "channel": "gyro.y",
+      "error": 1.5956
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 1.3764
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 1.3639
+     },
+     {
+      "channel": "dq.FL_hip",
+      "error": 1.2403
+     }
+    ],
+    "joint_probs": {
+     "FL_thigh": 0.4193,
+     "RL_thigh": 0.2109,
+     "FR_thigh": 0.1545
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 4,
+   "robot_id": "go1-b",
+   "opened_at": "2026-12-23T07:57:18.731+00:00",
+   "closed_at": "2026-12-23T07:57:21.221+00:00",
+   "peak_anomaly": 0.23912324011325836,
+   "peak_fall_prob": 0.22208255529403687,
+   "fault_class": "unknown",
+   "fault_confidence": 0.7582155466079712,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.6825,
+     "motor_weak": 0.1419,
+     "joint_friction": 0.1674,
+     "imu_bias": 0.006,
+     "push": 0.0021
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 1.0438
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.7264
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.7149
+     },
+     {
+      "channel": "dq.FR_hip",
+      "error": 0.6174
+     },
+     {
+      "channel": "gravity.y",
+      "error": 0.6149
+     }
+    ],
+    "joint_probs": {
+     "RL_thigh": 0.2517,
+     "FR_thigh": 0.2254,
+     "RL_calf": 0.1471
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 3,
+   "robot_id": "go1-c",
+   "opened_at": "2026-12-23T07:56:56.429+00:00",
+   "closed_at": "2026-12-23T07:57:55.533+00:00",
+   "peak_anomaly": 2.2545909881591797,
+   "peak_fall_prob": 0.9999561309814453,
+   "fault_class": "motor_weak",
+   "fault_confidence": 0.995734919201244,
+   "suspect_joint": "FL_calf",
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.0,
+     "motor_weak": 0.9467,
+     "joint_friction": 0.0532,
+     "imu_bias": 0.0001,
+     "push": 0.0
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.x",
+      "error": 3.0421
+     },
+     {
+      "channel": "gyro.y",
+      "error": 2.9732
+     },
+     {
+      "channel": "tau.FL_thigh",
+      "error": 2.0616
+     },
+     {
+      "channel": "gravity.y",
+      "error": 1.8469
+     },
+     {
+      "channel": "tau.RR_thigh",
+      "error": 1.534
+     }
+    ],
+    "joint_probs": {
+     "FL_calf": 0.9998,
+     "FL_thigh": 0.0001,
+     "RL_calf": 0.0
+    }
+   },
+   "fell": true
+  },
+  {
+   "id": 2,
+   "robot_id": "go1-d",
+   "opened_at": "2026-12-23T07:55:51.327+00:00",
+   "closed_at": "2026-12-23T07:55:53.624+00:00",
+   "peak_anomaly": 0.2278667539358139,
+   "peak_fall_prob": 0.26586470007896423,
+   "fault_class": "unknown",
+   "fault_confidence": 0.8076107149774377,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.9076,
+     "motor_weak": 0.05,
+     "joint_friction": 0.0375,
+     "imu_bias": 0.002,
+     "push": 0.0029
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.9461
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.7185
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.5961
+     },
+     {
+      "channel": "dq.RL_hip",
+      "error": 0.5775
+     },
+     {
+      "channel": "dq.FL_hip",
+      "error": 0.5582
+     }
+    ],
+    "joint_probs": {
+     "FL_thigh": 0.5292,
+     "RL_thigh": 0.1924,
+     "RR_thigh": 0.1522
+    }
+   },
+   "fell": false
+  },
+  {
+   "id": 1,
+   "robot_id": "go1-a",
+   "opened_at": "2026-12-23T07:55:28.434+00:00",
+   "closed_at": "2026-12-23T07:55:30.426+00:00",
+   "peak_anomaly": 0.2421610802412033,
+   "peak_fall_prob": 0.2970929741859436,
+   "fault_class": "unknown",
+   "fault_confidence": 0.9944263317368247,
+   "suspect_joint": null,
+   "evidence": {
+    "fault_probs": {
+     "normal": 0.9929,
+     "motor_weak": 0.0066,
+     "joint_friction": 0.0005,
+     "imu_bias": 0.0,
+     "push": 0.0
+    },
+    "top_channels": [
+     {
+      "channel": "gravity.z",
+      "error": 0.9059
+     },
+     {
+      "channel": "gravity.x",
+      "error": 0.7417
+     },
+     {
+      "channel": "dq.RR_hip",
+      "error": 0.6472
+     },
+     {
+      "channel": "dq.FL_hip",
+      "error": 0.6302
+     },
+     {
+      "channel": "gravity.y",
+      "error": 0.5779
+     }
+    ],
+    "joint_probs": {
+     "FL_thigh": 0.3271,
+     "RL_thigh": 0.2836,
+     "RR_thigh": 0.2332
+    }
+   },
+   "fell": false
+  }
+ ]
+}

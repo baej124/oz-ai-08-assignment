@@ -1,0 +1,211 @@
+{
+ "type": "fleet",
+ "server_ms": 1798012626435.5955,
+ "robots": [
+  {
+   "id": "go1-a",
+   "name": "A호",
+   "letter": "A",
+   "dock": {
+    "slot": 1,
+    "x": 1.5,
+    "y": 3.0
+   },
+   "connected": true,
+   "last_seen_s": 0.08,
+   "t": 102.28,
+   "pose": {
+    "x": 20.982,
+    "y": 11.186,
+    "yaw": -1.609
+   },
+   "velocity": {
+    "vx": -0.014,
+    "wz": -0.046
+   },
+   "mode": "patrolling",
+   "task": {
+    "kind": "patrol",
+    "waypoint": 1,
+    "target": null
+   },
+   "battery": {
+    "percent": 69.73,
+    "power_w": 61.3,
+    "time_left_s": 464.5
+   },
+   "alert": null,
+   "alerts": {
+    "offline": false,
+    "fallen": false,
+    "fall_risk": false,
+    "anomaly": false,
+    "battery_low": false,
+    "warming_up": false
+   },
+   "ai": {
+    "anomaly_score": 0.1779,
+    "fall_prob": 0.4867
+   },
+   "event": null,
+   "received_ms": 1798012626359.5469
+  },
+  {
+   "id": "go1-b",
+   "name": "B호",
+   "letter": "B",
+   "dock": {
+    "slot": 2,
+    "x": 1.5,
+    "y": 5.5
+   },
+   "connected": true,
+   "last_seen_s": 0.08,
+   "t": 102.28,
+   "pose": {
+    "x": 10.093,
+    "y": 11.824,
+    "yaw": 1.959
+   },
+   "velocity": {
+    "vx": -0.002,
+    "wz": -0.008
+   },
+   "mode": "idle",
+   "task": {
+    "kind": "none",
+    "waypoint": null,
+    "target": null
+   },
+   "battery": {
+    "percent": 48.84,
+    "power_w": 60.4,
+    "time_left_s": 530.5
+   },
+   "alert": null,
+   "alerts": {
+    "offline": false,
+    "fallen": false,
+    "fall_risk": false,
+    "anomaly": false,
+    "battery_low": false,
+    "warming_up": false
+   },
+   "ai": {
+    "anomaly_score": 0.128,
+    "fall_prob": 0.0497
+   },
+   "event": null,
+   "received_ms": 1798012626359.8423
+  },
+  {
+   "id": "go1-c",
+   "name": "C호",
+   "letter": "C",
+   "dock": {
+    "slot": 3,
+    "x": 1.5,
+    "y": 8.0
+   },
+   "connected": true,
+   "last_seen_s": 0.08,
+   "t": 102.28,
+   "pose": {
+    "x": 20.501,
+    "y": 8.778,
+    "yaw": -0.099
+   },
+   "velocity": {
+    "vx": 0.615,
+    "wz": -0.031
+   },
+   "mode": "patrolling",
+   "task": {
+    "kind": "patrol",
+    "waypoint": 0,
+    "target": null
+   },
+   "battery": {
+    "percent": 58.6,
+    "power_w": 163.0,
+    "time_left_s": 300.0
+   },
+   "alert": "anomaly",
+   "alerts": {
+    "offline": false,
+    "fallen": false,
+    "fall_risk": false,
+    "anomaly": true,
+    "battery_low": false,
+    "warming_up": false
+   },
+   "ai": {
+    "anomaly_score": 0.6836,
+    "fall_prob": 0.0858
+   },
+   "event": {
+    "id": 3,
+    "opened_t": 92.28,
+    "fault_class": "motor_weak",
+    "fault_confidence": 0.995734919201244,
+    "suspect_joint": "FL_calf",
+    "fault_probs": {
+     "normal": 0.0,
+     "motor_weak": 0.9079,
+     "joint_friction": 0.092,
+     "imu_bias": 0.0001,
+     "push": 0.0
+    }
+   },
+   "received_ms": 1798012626360.1917
+  },
+  {
+   "id": "go1-d",
+   "name": "D호",
+   "letter": "D",
+   "dock": {
+    "slot": 4,
+    "x": 1.5,
+    "y": 10.5
+   },
+   "connected": true,
+   "last_seen_s": 0.08,
+   "t": 102.28,
+   "pose": {
+    "x": 1.708,
+    "y": 10.401,
+    "yaw": 2.791
+   },
+   "velocity": {
+    "vx": -0.007,
+    "wz": 0.041
+   },
+   "mode": "charging",
+   "task": {
+    "kind": "dock",
+    "waypoint": null,
+    "target": [
+     1.5,
+     10.5
+    ]
+   },
+   "battery": {
+    "percent": 8.7,
+    "power_w": 0.0,
+    "time_left_s": null
+   },
+   "alert": "battery_low",
+   "alerts": {
+    "offline": false,
+    "fallen": false,
+    "fall_risk": false,
+    "anomaly": false,
+    "battery_low": true,
+    "warming_up": false
+   },
+   "ai": null,
+   "event": null,
+   "received_ms": 1798012626360.3787
+  }
+ ]
+}

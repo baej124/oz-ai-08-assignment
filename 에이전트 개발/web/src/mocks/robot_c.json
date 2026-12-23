@@ -1,0 +1,64 @@
+{
+ "id": "go1-c",
+ "name": "C호",
+ "letter": "C",
+ "dock": {
+  "slot": 3,
+  "x": 1.5,
+  "y": 8.0
+ },
+ "connected": false,
+ "last_seen_s": 49.27,
+ "t": 639.98,
+ "pose": {
+  "x": 14.559,
+  "y": 8.356,
+  "yaw": 1.999
+ },
+ "velocity": {
+  "vx": 0.004,
+  "wz": 0.018
+ },
+ "mode": "fallen",
+ "task": {
+  "kind": "none",
+  "waypoint": null,
+  "target": null
+ },
+ "battery": {
+  "percent": 7.75,
+  "power_w": 60.8,
+  "time_left_s": 89.9
+ },
+ "alert": "offline",
+ "alerts": {
+  "offline": true,
+  "fallen": true,
+  "fall_risk": false,
+  "anomaly": false,
+  "battery_low": true,
+  "warming_up": true
+ },
+ "ai": null,
+ "event": null,
+ "received_ms": 1798013164060.1792,
+ "ai_full": null,
+ "patrol": [
+  [
+   22.0,
+   8.5
+  ],
+  [
+   22.0,
+   5.0
+  ],
+  [
+   15.0,
+   5.0
+  ],
+  [
+   15.0,
+   8.5
+  ]
+ ]
+}

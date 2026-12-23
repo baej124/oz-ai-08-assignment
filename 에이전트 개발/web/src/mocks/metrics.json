@@ -1,0 +1,324 @@
+{
+ "metrics": {
+  "split": "test",
+  "data": "data\\v2",
+  "created_at": "2026-12-23T07:30:47+00:00",
+  "windows": 23743,
+  "episodes": 302,
+  "thresholds": {
+   "anomaly": 0.22607293725013733,
+   "anomaly_rule": "정상 validation 윈도우 13779개 점수의 99.5 백분위수",
+   "fall": 0.9249457360098237,
+   "fall_rule": "validation 윈도우 낙상 F1 최대 (F1 0.588)",
+   "tilt_rule_rad": 0.30339148515149145,
+   "tilt_rule": "비교용 기울기 규칙. validation 윈도우 낙상 F1 최대 (F1 0.241)",
+   "anomaly_consecutive": 3,
+   "fall_consecutive": 2
+  },
+  "anomaly": {
+   "auroc": 0.868364493628513,
+   "auroc_by_class": {
+    "motor_weak": 0.7762431925080957,
+    "joint_friction": 0.8474277916487619,
+    "imu_bias": 0.9998687919537406,
+    "push": 1.0
+   },
+   "auroc_by_severity": {
+    "motor_weak": {
+     "약": 0.740239959082338,
+     "중": 0.7868256932888762,
+     "강": 0.7991469745011747
+    },
+    "joint_friction": {
+     "약": 0.7910105143139305,
+     "중": 0.8497836846655045,
+     "강": 0.8871244134005388
+    },
+    "imu_bias": {
+     "약": 0.9996599701814872,
+     "중": 1.0,
+     "강": 1.0
+    },
+    "push": {
+     "약": 1.0,
+     "중": 1.0,
+     "강": 1.0
+    }
+   },
+   "false_alarm_events": 3,
+   "normal_minutes": 13.2,
+   "false_alarm_per_10min": 2.2727272727272756,
+   "false_alarm_before_onset_in_fault_episodes": 0,
+   "detection": {
+    "motor_weak": {
+     "episodes": 53,
+     "rate": 0.6415094339622641,
+     "median_delay_s": 1.2099999904632566,
+     "rate_by_severity": {
+      "약": 0.46153846153846156,
+      "중": 0.5789473684210527,
+      "강": 0.8095238095238095
+     }
+    },
+    "joint_friction": {
+     "episodes": 53,
+     "rate": 1.0,
+     "median_delay_s": 1.1199998474121093,
+     "rate_by_severity": {
+      "약": 1.0,
+      "중": 1.0,
+      "강": 1.0
+     }
+    },
+    "imu_bias": {
+     "episodes": 53,
+     "rate": 1.0,
+     "median_delay_s": 0.27999994277954077,
+     "rate_by_severity": {
+      "약": 1.0,
+      "중": 1.0,
+      "강": 1.0
+     }
+    },
+    "push": {
+     "episodes": 53,
+     "rate": 0.7358490566037735,
+     "median_delay_s": 0.2400000381469729,
+     "rate_by_severity": {
+      "약": 0.9230769230769231,
+      "중": 0.8095238095238095,
+      "강": 0.5263157894736842
+     }
+    }
+   }
+  },
+  "classification": {
+   "macro_f1": 0.9140289072217058,
+   "labels": [
+    "normal",
+    "motor_weak",
+    "joint_friction",
+    "imu_bias",
+    "push"
+   ],
+   "confusion": [
+    [
+     14669,
+     28,
+     231,
+     0,
+     0
+    ],
+    [
+     774,
+     1765,
+     87,
+     0,
+     0
+    ],
+    [
+     536,
+     37,
+     2465,
+     0,
+     0
+    ],
+    [
+     14,
+     8,
+     23,
+     2036,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     241
+    ]
+   ],
+   "per_class": {
+    "normal": {
+     "precision": 0.9171564336626234,
+     "recall": 0.982650053590568,
+     "f1": 0.9487743354246168,
+     "n": 14928
+    },
+    "motor_weak": {
+     "precision": 0.9602829162132753,
+     "recall": 0.6721249047981721,
+     "f1": 0.7907706093189965,
+     "n": 2626
+    },
+    "joint_friction": {
+     "precision": 0.8784746970776907,
+     "recall": 0.8113890717577353,
+     "f1": 0.8436002737850787,
+     "n": 3038
+    },
+    "imu_bias": {
+     "precision": 1.0,
+     "recall": 0.9783757808745795,
+     "f1": 0.9890697109545786,
+     "n": 2081
+    },
+    "push": {
+     "precision": 1.0,
+     "recall": 0.9958677685950413,
+     "f1": 0.9979296066252588,
+     "n": 242
+    }
+   },
+   "accuracy_by_severity": {
+    "motor_weak": {
+     "약": 0.5583126550868487,
+     "중": 0.7344357976653697,
+     "강": 0.7070707070707071
+    },
+    "joint_friction": {
+     "약": 0.750906892382104,
+     "중": 0.818346957311535,
+     "강": 0.8495495495495495
+    },
+    "imu_bias": {
+     "약": 0.9476961394769614,
+     "중": 0.9981378026070763,
+     "강": 0.9973009446693657
+    },
+    "push": {
+     "약": 0.9891304347826086,
+     "중": 1.0,
+     "강": 1.0
+    }
+   }
+  },
+  "joint": {
+   "top1": 0.8386299435028248,
+   "windows": 5664
+  },
+  "fall": {
+   "model": {
+    "fault": {
+     "fall_episodes": 36,
+     "recall": 0.9722222222222222,
+     "median_lead_s": 0.6599999618530275
+    },
+    "push": {
+     "fall_episodes": 26,
+     "recall": 0.8846153846153846,
+     "median_lead_s": 0.10000005722045913
+    },
+    "false_warning_rate": 0.0625,
+    "no_fall_episodes": 240
+   },
+   "tilt_rule": {
+    "fault": {
+     "fall_episodes": 36,
+     "recall": 0.9444444444444444,
+     "median_lead_s": 0.9600000095367434
+    },
+    "push": {
+     "fall_episodes": 26,
+     "recall": 0.4230769230769231,
+     "median_lead_s": 0.0399999141693117
+    },
+    "false_warning_rate": 0.06666666666666667,
+    "no_fall_episodes": 240
+   },
+   "window_auroc_model": 0.8824424222216952,
+   "window_auroc_tilt": 0.7752798498353126
+  },
+  "targets": [
+   {
+    "task": "이상 탐지",
+    "metric": "윈도우 AUROC",
+    "target": ">= 0.95",
+    "value": 0.868364493628513,
+    "met": false
+   },
+   {
+    "task": "이상 탐지",
+    "metric": "정상 주행 10분당 오경보 이벤트",
+    "target": "<= 1.0",
+    "value": 2.2727272727272756,
+    "met": false
+   },
+   {
+    "task": "고장 분류",
+    "metric": "Macro-F1",
+    "target": ">= 0.85",
+    "value": 0.9140289072217058,
+    "met": true
+   },
+   {
+    "task": "의심 관절",
+    "metric": "Top-1 정확도",
+    "target": ">= 0.8",
+    "value": 0.8386299435028248,
+    "met": true
+   },
+   {
+    "task": "낙상 예측 (고장)",
+    "metric": "낙상 에피소드 Recall",
+    "target": ">= 0.8",
+    "value": 0.9722222222222222,
+    "met": true
+   }
+  ],
+  "limitations": [
+   "모든 데이터가 MuJoCo 시뮬레이션이다. 실물 로봇에서 같은 성능을 주장할 수 없다.",
+   "고장은 순간적으로 들어가는 단순 모델이다. 서서히 진행되는 고장, 복합 고장은 없다.",
+   "로봇 1종, 정책 1개, 평지만 사용했다. 정책이 바뀌면 다시 학습해야 한다.",
+   "오토인코더는 학습 범위를 벗어난 정상 동작도 이상으로 볼 수 있다.",
+   "외란에 의한 낙상은 0.3초 안팎에 끝나 미리 경고할 근거가 거의 없다."
+  ]
+ },
+ "export": {
+  "onnx": "monitor.onnx",
+  "opset": 17,
+  "input": {
+   "name": "x",
+   "shape": [
+    "batch",
+    64,
+    57
+   ],
+   "dtype": "float32",
+   "normalized": false
+  },
+  "outputs": [
+   "anomaly_score",
+   "channel_error",
+   "fault_probs",
+   "joint_probs",
+   "fall_prob"
+  ],
+  "max_abs_error_vs_torch": {
+   "anomaly_score": 9.5367431640625e-07,
+   "channel_error": 1.9073486328125e-05,
+   "fault_probs": 3.5762786865234375e-07,
+   "joint_probs": 5.066394805908203e-07,
+   "fall_prob": 1.1920928955078125e-07
+  },
+  "tolerance": 0.0001,
+  "latency_4_robots": {
+   "batch": 4,
+   "runs": 1000,
+   "p50_ms": 0.6747999577783048,
+   "p95_ms": 0.9100050549022853
+  },
+  "onnxruntime_threads": 1,
+  "size_kb": 1026.7
+ },
+ "thresholds": {
+  "anomaly": 0.22607293725013733,
+  "anomaly_rule": "정상 validation 윈도우 13779개 점수의 99.5 백분위수",
+  "fall": 0.9249457360098237,
+  "fall_rule": "validation 윈도우 낙상 F1 최대 (F1 0.588)",
+  "tilt_rule_rad": 0.30339148515149145,
+  "tilt_rule": "비교용 기울기 규칙. validation 윈도우 낙상 F1 최대 (F1 0.241)",
+  "anomaly_consecutive": 3,
+  "fall_consecutive": 2
+ }
+}

@@ -1,0 +1,176 @@
+[
+ {
+  "type": "command_update",
+  "command": {
+   "id": "237604f88924",
+   "robot_id": "go1-b",
+   "user_id": 1,
+   "username": "admin",
+   "action": "goto",
+   "target": [
+    10.0,
+    12.0
+   ],
+   "status": "pending",
+   "reason": null,
+   "created_at": "2026-12-23T07:56:26.591+00:00",
+   "updated_at": "2026-12-23T07:56:26.591+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "237604f88924",
+   "robot_id": "go1-b",
+   "user_id": 1,
+   "username": "admin",
+   "action": "goto",
+   "target": [
+    10.0,
+    12.0
+   ],
+   "status": "accepted",
+   "reason": null,
+   "created_at": "2026-12-23T07:56:26.591+00:00",
+   "updated_at": "2026-12-23T07:56:26.599+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "237604f88924",
+   "robot_id": "go1-b",
+   "user_id": 1,
+   "username": "admin",
+   "action": "goto",
+   "target": [
+    10.0,
+    12.0
+   ],
+   "status": "completed",
+   "reason": null,
+   "created_at": "2026-12-23T07:56:26.591+00:00",
+   "updated_at": "2026-12-23T07:56:40.379+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "7f978ff5f1c7",
+   "robot_id": "go1-a",
+   "user_id": 1,
+   "username": "admin",
+   "action": "stop",
+   "target": null,
+   "status": "pending",
+   "reason": null,
+   "created_at": "2026-12-23T07:56:41.586+00:00",
+   "updated_at": "2026-12-23T07:56:41.586+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "7f978ff5f1c7",
+   "robot_id": "go1-a",
+   "user_id": 1,
+   "username": "admin",
+   "action": "stop",
+   "target": null,
+   "status": "accepted",
+   "reason": null,
+   "created_at": "2026-12-23T07:56:41.586+00:00",
+   "updated_at": "2026-12-23T07:56:41.599+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "fecb63fe10bb",
+   "robot_id": "go1-a",
+   "user_id": 1,
+   "username": "admin",
+   "action": "resume",
+   "target": null,
+   "status": "pending",
+   "reason": null,
+   "created_at": "2026-12-23T07:56:51.591+00:00",
+   "updated_at": "2026-12-23T07:56:51.591+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "fecb63fe10bb",
+   "robot_id": "go1-a",
+   "user_id": 1,
+   "username": "admin",
+   "action": "resume",
+   "target": null,
+   "status": "accepted",
+   "reason": null,
+   "created_at": "2026-12-23T07:56:51.591+00:00",
+   "updated_at": "2026-12-23T07:56:51.599+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "196ad61a01bf",
+   "robot_id": "go1-d",
+   "user_id": 1,
+   "username": "admin",
+   "action": "resume",
+   "target": null,
+   "status": "pending",
+   "reason": null,
+   "created_at": "2026-12-23T07:57:01.598+00:00",
+   "updated_at": "2026-12-23T07:57:01.598+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "196ad61a01bf",
+   "robot_id": "go1-d",
+   "user_id": 1,
+   "username": "admin",
+   "action": "resume",
+   "target": null,
+   "status": "rejected",
+   "reason": "invalid_state",
+   "created_at": "2026-12-23T07:57:01.598+00:00",
+   "updated_at": "2026-12-23T07:57:01.619+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "c581ffeac11b",
+   "robot_id": "go1-b",
+   "user_id": 1,
+   "username": "admin",
+   "action": "resume",
+   "target": null,
+   "status": "pending",
+   "reason": null,
+   "created_at": "2026-12-23T07:57:16.595+00:00",
+   "updated_at": "2026-12-23T07:57:16.595+00:00"
+  }
+ },
+ {
+  "type": "command_update",
+  "command": {
+   "id": "c581ffeac11b",
+   "robot_id": "go1-b",
+   "user_id": 1,
+   "username": "admin",
+   "action": "resume",
+   "target": null,
+   "status": "accepted",
+   "reason": null,
+   "created_at": "2026-12-23T07:57:16.595+00:00",
+   "updated_at": "2026-12-23T07:57:16.599+00:00"
+  }
+ }
+]

@@ -22,10 +22,10 @@
      "patrol": [[22.0, 8.5], [22.0, 5.0], [15.0, 5.0], [15.0, 8.5]]},
     {"id": "go1-d", "name": "D호", "dock_slot": 4, "battery": 24,
      "start": {"x": 5.0, "y": 2.0, "yaw": 0.0},
-     "patrol": [[21.0, 2.0], [5.0, 2.0]]}
+     "patrol": [[21.0, 2.0], [21.0, 3.5], [5.0, 3.5], [5.0, 2.0]]}
   ],
   "faults": [
-    {"robot_id": "go1-c", "at_s": 90, "kind": "motor_weak", "severity": 0.6, "joint": "FL_calf"},
+    {"robot_id": "go1-c", "at_s": 90, "kind": "motor_weak", "severity": 0.5, "joint": "FL_calf"},
     {"robot_id": "go1-a", "at_s": 150, "kind": "push", "severity": 1.5, "angle": 1.57}
   ]
 }
