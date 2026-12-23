@@ -2,7 +2,7 @@
 
 여러 대의 4족보행 로봇(Unitree Go1, MuJoCo 시뮬레이션)의 **위치, 배터리, 작업 로그**를 웹에서 실시간으로 보고, **정지·재개·충전소 귀환·목적지 이동**을 원격으로 명령하는 관제 대시보드입니다. 로봇이 보내는 관절 센서 값을 AI 모델이 0.1초마다 판정해 **이상 감지, 고장 종류, 의심 관절, 낙상 위험**을 함께 보여줍니다.
 
-- 공개 시연(녹화 재생): 아래 "시연 모드" 참고
+- 공개 시연(녹화 재생): <https://go1-control-room.vercel.app> (아래 "시연 모드" 참고)
 - 자세한 요구사항: [SPEC.md](SPEC.md) · 화면 규칙: [DESIGN.md](DESIGN.md) · 개발 기록: [PLAN.md](PLAN.md)
 
 ![관제 화면 (관리자, 1280×720)](docs/screens/control-admin-1280.png)
@@ -78,7 +78,9 @@ Vercel 같은 정적 호스팅은 시뮬레이션과 WebSocket 서버를 돌릴 
 - 로그인 없이 관리자 화면이 열리고, 위쪽에 시연 모드 안내가 항상 보입니다.
 - 명령 버튼을 누르면 "시연 모드라 실제로 전달하지 않았습니다."라고 적고 아무 데도 보내지 않습니다.
 - 녹화: `python -m tools.record_dashboard --script` → `python -m tools.build_demo` → `web/public/demo/` (9.9 MB)
+- 공개 주소: <https://go1-control-room.vercel.app>
 - 빌드: `npm --prefix web run build:demo`, 배포: `web/`에서 `vercel --prod`
+- 주소를 직접 열거나 새로 고치면 녹화가 처음부터 재생되어, 상세 화면의 AI 판정은 몇 초 뒤(창 64프레임이 찰 때)부터 보입니다.
 
 ## 성능
 

@@ -238,13 +238,13 @@ Invoke-RestMethod http://localhost:8080/api/health
 - 고친 것: 폴더 이름이 한글이라 compose 프로젝트 이름이 비어 `name:`을 넣었다. fleet 이미지에 pandas가 없어 `shared/dataset.py`의 pandas를 함수 안에서 불러오게 했다. api 이미지에 시나리오 검증용 mujoco를 넣었다.
 - 인터넷 차단 시연: 실제로 네트워크를 끊지는 못했다. 대신 빌드 결과에 외부 주소(글꼴·CDN)가 없음을 확인했다. Docker 이미지 첫 빌드에는 인터넷이 필요하다.
 
-### P9. 시연 모드 배포 (Vercel)
+### P9. 시연 모드 배포 (Vercel) ✅
 
-- [ ] 로컬 전체 실행에서 대시보드 메시지를 3~5분 녹화해 `web/public/demo/` 에 저장 (압축 전 10 MB 이하)
-- [ ] `VITE_MODE=demo` 빌드: 로그인 없이 녹화 재생, 명령은 흉내, 시연 모드 안내 (DESIGN 5.6)
-- [ ] `vercel.json`: 정적 빌드 설정, SPA 경로 처리
-- [ ] 번들에 비밀 값·로컬 주소가 없는지 확인
-- [ ] `vercel --prod`로 배포하고 공개 주소에서 화면 확인
+- [x] 로컬 전체 실행에서 대시보드 메시지를 3~5분 녹화해 `web/public/demo/` 에 저장 (압축 전 10 MB 이하)
+- [x] `VITE_MODE=demo` 빌드: 로그인 없이 녹화 재생, 명령은 흉내, 시연 모드 안내 (DESIGN 5.6)
+- [x] `vercel.json`: 정적 빌드 설정, SPA 경로 처리
+- [x] 번들에 비밀 값·로컬 주소가 없는지 확인
+- [x] `vercel --prod`로 배포하고 공개 주소에서 화면 확인
 
 **검증**
 
@@ -254,6 +254,8 @@ vercel --prod
 ```
 
 **완료 조건:** 공개 주소에서 로봇 4대가 움직이고, 이상 감지 장면이 재생되고, 시연 모드 안내가 보인다.
+
+**결과 (2026-12-23):** 공개 주소 <https://go1-control-room.vercel.app>. Docker 전체 실행에서 nginx를 거쳐 300초를 녹화했고, 줄인 뒤 `record.jsonl` 9.9 MB(메시지 12,796개)다. 공개 주소에서 Chrome으로 관제·상세·로그·모델 화면과 375px 화면을 열었고 콘솔 오류는 0건이었다. 로봇 4대가 움직이고, 상세 화면에 발자국·토크·원인 후보가 재생되며, 시연 모드 안내가 보인다. 번들과 녹화에서 토큰·비밀번호·비밀키 문자열은 0건이었다. 응답에 `X-Robots-Tag: noindex`가 붙는다.
 
 ## 5. 일정이 밀릴 때
 
@@ -282,8 +284,8 @@ vercel --prod
 
 ## 7. 전체 완료 기준
 
-- [ ] SPEC 4장의 F1~F12가 모두 동작한다.
-- [ ] `docker compose up --build`만으로 실행된다.
-- [ ] README의 성능 숫자가 `artifacts/metrics.json`과 같다.
-- [ ] 시뮬레이션 데이터와 시연용 배터리 모델이라는 한계가 README와 화면에 적혀 있다.
-- [ ] 비밀 값이 저장소에 없다.
+- [x] SPEC 4장의 F1~F12가 모두 동작한다.
+- [x] `docker compose up --build`만으로 실행된다.
+- [x] README의 성능 숫자가 `artifacts/metrics.json`과 같다.
+- [x] 시뮬레이션 데이터와 시연용 배터리 모델이라는 한계가 README와 화면에 적혀 있다.
+- [x] 비밀 값이 저장소에 없다.
