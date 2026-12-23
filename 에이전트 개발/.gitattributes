@@ -1,0 +1,5 @@
+# 바이너리 에셋은 줄바꿈 변환을 막아 해시가 바뀌지 않게 한다.
+*.onnx binary
+*.stl binary
+*.mp4 binary
+*.parquet binary

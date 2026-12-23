@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Data (학습 데이터는 git에 올리지 않는다)
+data/
+
+# Node
+node_modules/
+web/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
