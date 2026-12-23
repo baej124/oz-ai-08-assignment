@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 import numpy as np
-import pandas as pd
+
+if TYPE_CHECKING:  # fleet 컨테이너에는 pandas가 없다. 쓰는 함수 안에서 불러온다.
+    import pandas as pd
 
 from shared.channels import JOINT_NAMES, SIM_LEGS
 
@@ -106,6 +108,8 @@ def arrays_to_frame(arrays: dict[str, np.ndarray]) -> pd.DataFrame:
         a2 = a.reshape(a.shape[0], -1).astype(np.float32)
         for i, c in enumerate(field_columns(f)):
             cols[c] = a2[:, i]
+    import pandas as pd
+
     return pd.DataFrame(cols)
 
 
@@ -159,11 +163,15 @@ def read_episode(root: Path, episode_id: int) -> dict[str, np.ndarray]:
     path = episode_path(root, episode_id)
     if not path.exists():
         raise FileNotFoundError(f"에피소드 파일이 없다: {path}")
+    import pandas as pd
+
     return frame_to_arrays(pd.read_parquet(path))
 
 
 def read_index(root: Path) -> pd.DataFrame:
     """에피소드 목록을 읽는다."""
+    import pandas as pd
+
     return pd.read_csv(root / INDEX_FILE)
 
 

@@ -6,6 +6,7 @@
 |---|---|---|---|
 | Go1 보행 정책 `policy_fp32.onnx` | `assets/go1/policy_fp32.onnx` | [Happynood/quant-control-bench](https://github.com/Happynood/quant-control-bench) 커밋 `b2b9847184ca880ae5c33eb9f5d84428f2e9f81a`, `web/assets/onnx/` | MIT |
 | Go1 장면 XML, 설정 | `assets/go1/scene/*.xml`, `scene.json` | 같은 커밋의 `web/assets/scene/`. XML은 MuJoCo Playground의 Go1 환경 파일에서 파생 | MIT (quant-control-bench), Apache-2.0 (MuJoCo Playground) |
+| 글꼴 IBM Plex Sans KR | `web` 빌드 결과에 포함 (`@fontsource/ibm-plex-sans-kr`) | [IBM Plex](https://github.com/IBM/plex) | SIL Open Font License 1.1 |
 | Go1 메시 (STL) | `assets/go1/scene/*.stl` | 같은 커밋의 `web/assets/scene/`. 원본은 [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) `unitree_go1` | BSD-3-Clause |
 
 `policy_fp32.onnx`의 SHA-256: `aa130f16ab72c314b5f93222696f0a77c896cef28a5f9efdd783bad515ed8922`
