@@ -102,16 +102,20 @@ pytest tests/test_dataset.py
 - v2 데이터 테스트 통과
 - 사용자가 경로 영상을 보고 자연스럽다고 확인한다.
 
-### P4. 학습, 평가, ONNX 변환
+### P4. 학습, 평가, ONNX 변환 ✅
 
-- [ ] `ml/windows.py`: 윈도우와 라벨 생성. 경계 시점 단위 테스트 포함
-- [ ] `ml/models.py`: 오토인코더, 멀티태스크 TCN
-- [ ] `ml/train.py`: 시드 고정, 조기 종료, 최적 가중치 저장
-- [ ] `ml/evaluate.py`: SPEC 7.3의 지표, 혼동 행렬, 강도 구간별 성능, 기울기 규칙과 비교
-- [ ] 임계값은 validation에서만 정해 `thresholds.json`에 저장
-- [ ] `ml/export.py`: 정규화를 포함해 ONNX로 변환
-- [ ] 테스트: PyTorch와 ONNX 출력의 최대 절대 오차 $10^{-4}$ 이하
-- [ ] 로봇 4대 동시 추론 1회의 p50, p95 측정
+- [x] `ml/windows.py`: 윈도우와 라벨 생성. 경계 시점 단위 테스트 포함
+- [x] `ml/models.py`: 오토인코더, 멀티태스크 TCN
+- [x] `ml/train.py`: 시드 고정, 조기 종료, 최적 가중치 저장
+- [x] `ml/evaluate.py`: SPEC 7.3의 지표, 혼동 행렬, 강도 구간별 성능, 기울기 규칙과 비교
+- [x] 임계값은 validation에서만 정해 `thresholds.json`에 저장
+- [x] `ml/export.py`: 정규화를 포함해 ONNX로 변환
+- [x] 테스트: PyTorch와 ONNX 출력의 최대 절대 오차 $10^{-4}$ 이하
+- [x] 로봇 4대 동시 추론 1회의 p50, p95 측정
+
+결과 (test, `artifacts/metrics.json`): 이상 탐지 AUROC 0.868(목표 0.95 미달), 오경보 10분당 2.27건(목표 1건 미달), 고장 분류 Macro-F1 0.914, 의심 관절 Top-1 0.839, 고장 낙상 Recall 0.972. ONNX 오차 최대 1.9e-5, 4대 추론 p95 0.91 ms.
+개선 1회 (validation 기준): 클래스 가중치를 역수 → 역수의 제곱근, weight decay 1e-4, dropout 0.2, 오토인코더 80 에포크. validation Macro-F1 0.845 → 0.909. 개선 전 test 결과는 `artifacts/metrics_r0_test.json`.
+2회차 후보(채널 표준화 점수)는 validation AUROC +0.019, 오경보 변화 없음이라 적용하지 않았다. 오경보는 멈춤·회전에서 걷기 시작하는 순간에 난다.
 
 **검증**
 

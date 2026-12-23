@@ -1,0 +1,10 @@
+{
+  "anomaly": 0.22607293725013733,
+  "anomaly_rule": "정상 validation 윈도우 13779개 점수의 99.5 백분위수",
+  "fall": 0.9249457360098237,
+  "fall_rule": "validation 윈도우 낙상 F1 최대 (F1 0.588)",
+  "tilt_rule_rad": 0.30339148515149145,
+  "tilt_rule": "비교용 기울기 규칙. validation 윈도우 낙상 F1 최대 (F1 0.241)",
+  "anomaly_consecutive": 3,
+  "fall_consecutive": 2
+}

@@ -1,0 +1,37 @@
+{
+  "onnx": "monitor.onnx",
+  "opset": 17,
+  "input": {
+    "name": "x",
+    "shape": [
+      "batch",
+      64,
+      57
+    ],
+    "dtype": "float32",
+    "normalized": false
+  },
+  "outputs": [
+    "anomaly_score",
+    "channel_error",
+    "fault_probs",
+    "joint_probs",
+    "fall_prob"
+  ],
+  "max_abs_error_vs_torch": {
+    "anomaly_score": 9.5367431640625e-07,
+    "channel_error": 1.9073486328125e-05,
+    "fault_probs": 3.5762786865234375e-07,
+    "joint_probs": 5.066394805908203e-07,
+    "fall_prob": 1.1920928955078125e-07
+  },
+  "tolerance": 0.0001,
+  "latency_4_robots": {
+    "batch": 4,
+    "runs": 1000,
+    "p50_ms": 0.6747999577783048,
+    "p95_ms": 0.9100050549022853
+  },
+  "onnxruntime_threads": 1,
+  "size_kb": 1026.7
+}
