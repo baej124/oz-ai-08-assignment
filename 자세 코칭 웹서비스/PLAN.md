@@ -319,7 +319,7 @@ npm --prefix apps/web audit --audit-level=high
 
 | 단계 | 상태 | 커밋 | 검증 결과 요약 | 남은 문제 |
 |---|---|---|---|---|
-| P0 | 완료 | (이 커밋) | compose 5개 healthy(Redis 중지 시 ready 503 확인), ruff·mypy 통과, pytest 31개, ESLint, Vitest 1개, 금지 표현 0건, gitleaks 누출 없음(가짜 토큰은 잡음), actionlint 통과 | GitHub Actions는 아직 원격에서 돌려보지 않음(푸시 전). Redis 8 라이선스(RSAL/SSPL/AGPL) R2 전 검토. 이미지 태그는 고정했지만 digest는 아님. `side_lunge`의 비율 임계값을 스키마에 어떻게 넣을지는 P1에서 정함 |
+| P0 | 완료 | 3047a08 | compose 5개 healthy(Redis 중지 시 ready 503 확인), ruff·mypy 통과, pytest 31개, ESLint, Vitest 1개, 금지 표현 0건, gitleaks 누출 없음(가짜 토큰은 잡음), actionlint 통과 | GitHub Actions는 아직 원격에서 돌려보지 않음(푸시 전). Redis 8 라이선스(RSAL/SSPL/AGPL) R2 전 검토. 이미지 태그는 고정했지만 digest는 아님. `side_lunge`의 비율 임계값을 스키마에 어떻게 넣을지는 P1에서 정함 |
 | P1 | 대기 | | | |
 | P2 | 대기 | | | |
 | P3 | 대기 | | | |
