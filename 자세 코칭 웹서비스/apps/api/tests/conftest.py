@@ -161,6 +161,9 @@ class Client:
     async def patch(self, path: str, json: Any = None) -> Response:
         return await self.request("PATCH", path, json)
 
+    async def put(self, path: str, json: Any = None) -> Response:
+        return await self.request("PUT", path, json)
+
     async def delete(self, path: str) -> Response:
         return await self.request("DELETE", path)
 

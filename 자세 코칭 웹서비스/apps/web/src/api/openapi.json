@@ -111,6 +111,49 @@
         "title": "AssignmentPatch",
         "type": "object"
       },
+      "Attention": {
+        "description": "확인 필요(SPEC 5.2 C5). 색이 아니라 문장으로 보여준다(DESIGN 7.6).",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "pain_stop: 통증으로 중지한 세션 시작 시각",
+            "title": "At"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "inactive: 운동 기록이 없는 날 수",
+            "title": "Days"
+          },
+          "kind": {
+            "enum": [
+              "pain_stop",
+              "inactive"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "Attention",
+        "type": "object"
+      },
       "AuditEventOut": {
         "properties": {
           "action": {
@@ -128,6 +171,18 @@
               }
             ],
             "title": "Actor Id"
+          },
+          "actor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "이 기관 사람이면 이름",
+            "title": "Actor Name"
           },
           "at": {
             "format": "date-time",
@@ -162,6 +217,18 @@
               }
             ],
             "title": "Target Id"
+          },
+          "target_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "대상이 이 기관 사람이면 이름",
+            "title": "Target Name"
           },
           "target_type": {
             "anyOf": [
@@ -273,6 +340,30 @@
           "granted_at"
         ],
         "title": "ConsentOut",
+        "type": "object"
+      },
+      "CueCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "cue": {
+            "description": "운동 정의의 안내 id",
+            "title": "Cue",
+            "type": "string"
+          },
+          "exercise_id": {
+            "title": "Exercise Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "cue",
+          "count"
+        ],
+        "title": "CueCount",
         "type": "object"
       },
       "DeletionIn": {
@@ -649,6 +740,11 @@
       },
       "MemberDetail": {
         "properties": {
+          "assigned_at": {
+            "format": "date-time",
+            "title": "Assigned At",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -658,24 +754,51 @@
             "title": "Name",
             "type": "string"
           },
+          "program": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProgramVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "sessions": {
             "items": {
               "$ref": "#/components/schemas/SessionSummary"
             },
             "title": "Sessions",
             "type": "array"
+          },
+          "trends": {
+            "items": {
+              "$ref": "#/components/schemas/TrendPointOut"
+            },
+            "title": "Trends",
+            "type": "array"
           }
         },
         "required": [
           "id",
           "name",
-          "sessions"
+          "assigned_at",
+          "sessions",
+          "trends",
+          "program"
         ],
         "title": "MemberDetail",
         "type": "object"
       },
-      "MemberSummary": {
+      "MemberRow": {
         "properties": {
+          "attention": {
+            "items": {
+              "$ref": "#/components/schemas/Attention"
+            },
+            "title": "Attention",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -696,14 +819,57 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "enum": [
+                  "good",
+                  "fair",
+                  "low"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "최근 30일 측정 품질. 기록이 없으면 null",
+            "title": "Quality"
+          },
+          "top_cue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CueCount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "최근 30일 가장 자주 나온 안내"
+          },
+          "week_done": {
+            "description": "이번 주(월요일부터, 한국 시간) 운동한 날 수",
+            "title": "Week Done",
+            "type": "integer"
+          },
+          "week_planned": {
+            "description": "이번 주 오늘까지 운동 구성에 잡힌 날 수",
+            "title": "Week Planned",
+            "type": "integer"
           }
         },
         "required": [
           "id",
           "name",
-          "last_session_at"
+          "last_session_at",
+          "week_done",
+          "week_planned",
+          "quality",
+          "top_cue",
+          "attention"
         ],
-        "title": "MemberSummary",
+        "title": "MemberRow",
         "type": "object"
       },
       "OrgOut": {
@@ -723,6 +889,81 @@
           "name"
         ],
         "title": "OrgOut",
+        "type": "object"
+      },
+      "ProgramIn": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramItemIO"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "회원에게 보이는 메모(200자 이하)",
+            "title": "Note"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ProgramIn",
+        "type": "object"
+      },
+      "ProgramItemIO": {
+        "additionalProperties": false,
+        "properties": {
+          "exercise_id": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "reps": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Reps",
+            "type": "integer"
+          },
+          "sets": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Sets",
+            "type": "integer"
+          },
+          "weekdays": {
+            "description": "0=월 … 6=일",
+            "items": {
+              "maximum": 6.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "sets",
+          "reps",
+          "weekdays"
+        ],
+        "title": "ProgramItemIO",
         "type": "object"
       },
       "ProgramItemOut": {
@@ -771,6 +1012,18 @@
             "title": "Items",
             "type": "array"
           },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "코치 메모. 없으면 null",
+            "title": "Note"
+          },
           "version": {
             "title": "Version",
             "type": "integer"
@@ -779,9 +1032,106 @@
         "required": [
           "version",
           "created_at",
+          "note",
           "items"
         ],
         "title": "ProgramOut",
+        "type": "object"
+      },
+      "ProgramPage": {
+        "properties": {
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProgramVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "history": {
+            "description": "최근 판부터(현재 판 포함)",
+            "items": {
+              "$ref": "#/components/schemas/ProgramVersion"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "member_name": {
+            "title": "Member Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id",
+          "member_name",
+          "current",
+          "history"
+        ],
+        "title": "ProgramPage",
+        "type": "object"
+      },
+      "ProgramVersion": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramItemIO"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "created_at",
+          "created_by",
+          "created_by_name",
+          "note",
+          "items"
+        ],
+        "title": "ProgramVersion",
         "type": "object"
       },
       "RepIn": {
@@ -1132,6 +1482,13 @@
       },
       "SessionSummary": {
         "properties": {
+          "cues": {
+            "items": {
+              "$ref": "#/components/schemas/CueCount"
+            },
+            "title": "Cues",
+            "type": "array"
+          },
           "ended_at": {
             "anyOf": [
               {
@@ -1148,10 +1505,33 @@
             "title": "Engine Version",
             "type": "string"
           },
+          "exercises": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "enum": [
+                  "good",
+                  "fair",
+                  "low"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
           },
           "rep_counts": {
             "additionalProperties": {
@@ -1159,6 +1539,16 @@
             },
             "title": "Rep Counts",
             "type": "object"
+          },
+          "shadow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShadowSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "started_at": {
             "format": "date-time",
@@ -1198,7 +1588,10 @@
           "started_at",
           "ended_at",
           "engine_version",
-          "rep_counts"
+          "rep_counts",
+          "exercises",
+          "quality",
+          "cues"
         ],
         "title": "SessionSummary",
         "type": "object"
@@ -1401,6 +1794,33 @@
         "title": "SettingsPatch",
         "type": "object"
       },
+      "ShadowSummary": {
+        "description": "섀도 모드 모델 결과(시험 중, SPEC 8.1). 회원에게 보이지 않는다.",
+        "properties": {
+          "mean_p_correct": {
+            "title": "Mean P Correct",
+            "type": "number"
+          },
+          "model_versions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Model Versions",
+            "type": "array"
+          },
+          "scored_reps": {
+            "title": "Scored Reps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scored_reps",
+          "mean_p_correct",
+          "model_versions"
+        ],
+        "title": "ShadowSummary",
+        "type": "object"
+      },
       "StopIn": {
         "additionalProperties": false,
         "properties": {
@@ -1519,6 +1939,95 @@
           "change"
         ],
         "title": "TrendPoint",
+        "type": "object"
+      },
+      "TrendPointOut": {
+        "properties": {
+          "break_before": {
+            "title": "Break Before",
+            "type": "boolean"
+          },
+          "change": {
+            "enum": [
+              "up",
+              "down",
+              "similar",
+              "not_comparable"
+            ],
+            "title": "Change",
+            "type": "string"
+          },
+          "counted": {
+            "title": "Counted",
+            "type": "integer"
+          },
+          "exercise_id": {
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "full": {
+            "title": "Full",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "enum": [
+              "deg",
+              "ratio"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "unmeasured": {
+            "title": "Unmeasured",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "session_id",
+          "started_at",
+          "exercise_id",
+          "unit",
+          "value",
+          "counted",
+          "full",
+          "unmeasured",
+          "target",
+          "change",
+          "break_before"
+        ],
+        "title": "TrendPointOut",
         "type": "object"
       },
       "TrendsOut": {
@@ -2244,7 +2753,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/MemberSummary"
+                    "$ref": "#/components/schemas/MemberRow"
                   },
                   "title": "Response List Members Api V1 Coach Members Get",
                   "type": "array"
@@ -2298,6 +2807,100 @@
           }
         },
         "summary": "Member Detail",
+        "tags": [
+          "coach"
+        ]
+      }
+    },
+    "/api/v1/coach/members/{member_id}/program": {
+      "get": {
+        "operationId": "member_program_api_v1_coach_members__member_id__program_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Member Program",
+        "tags": [
+          "coach"
+        ]
+      },
+      "put": {
+        "operationId": "save_member_program_api_v1_coach_members__member_id__program_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramVersion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Member Program",
         "tags": [
           "coach"
         ]

@@ -10,9 +10,11 @@ import hashlib
 import json
 import statistics
 import uuid
+from collections import Counter
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -295,7 +297,10 @@ async def session_detail(
 async def recent_for_subject(
     db: AsyncSession, subject_id: uuid.UUID, limit: int = 20
 ) -> list[dict[str, Any]]:
-    """코치 화면용 요약. 반복 결과 개수만 돌려준다."""
+    """코치 화면용 요약: 반복 결과 개수, 운동, 측정 품질, 자주 나온 안내.
+
+    측정값 자체는 넣지 않는다.
+    """
     sessions = (
         await db.scalars(
             select(ExerciseSession)
@@ -304,18 +309,63 @@ async def recent_for_subject(
             .limit(limit)
         )
     ).all()
-    out = []
-    for s in sessions:
-        counts = (
-            await db.execute(
-                select(Rep.result, func.count())
-                .join(SessionSet, SessionSet.id == Rep.set_id)
-                .where(SessionSet.session_id == s.id)
-                .group_by(Rep.result)
+    if not sessions:
+        return []
+    rows = (
+        await db.execute(
+            select(
+                SessionSet.session_id,
+                SessionSet.exercise_id,
+                Rep.id,
+                Rep.result,
+                Rep.quality,
+                Rep.cues,
             )
-        ).all()
-        out.append({**session_item(s), "rep_counts": {str(r): int(n) for r, n in counts}})
+            .join(Rep, Rep.set_id == SessionSet.id)
+            .where(SessionSet.session_id.in_([x.id for x in sessions]))
+        )
+    ).all()
+    by_session: dict[uuid.UUID, list[Any]] = {}
+    for r in rows:
+        by_session.setdefault(r.session_id, []).append(r)
+    out = []
+    for x in sessions:
+        reps = by_session.get(x.id, [])
+        exercises = sorted({r.exercise_id for r in reps})
+        out.append(
+            {
+                **session_item(x),
+                "rep_counts": dict(Counter(str(r.result) for r in reps)),
+                "exercises": exercises,
+                "quality": quality_of([(r.result, r.quality) for r in reps]),
+                "cues": _top_cues(reps, 3),
+                "rep_ids": [r.id for r in reps],
+            }
+        )
     return out
+
+
+def quality_of(reps: list[tuple[str, float | None]]) -> str | None:
+    """측정 품질(화면 summary.ts의 qualityOf와 같은 규칙). 반복이 없으면 None
+
+    좋음: 측정 못 함 0회, 품질 평균 0.8 이상 · 보통: 측정 못 함 20% 이하, 평균 0.6 이상 · 그 밖은
+    낮음
+    """
+    if not reps:
+        return None
+    unmeasured = sum(1 for result, _ in reps if result == "unmeasured")
+    qs = [q for result, q in reps if result != "unmeasured" and q is not None]
+    mean = sum(qs) / len(qs) if qs else 0.0
+    if unmeasured == 0 and mean >= 0.8:
+        return "good"
+    if unmeasured / len(reps) <= 0.2 and mean >= 0.6:
+        return "fair"
+    return "low"
+
+
+def _top_cues(reps: list[Any], n: int) -> list[dict[str, Any]]:
+    c = Counter((r.exercise_id, cue) for r in reps for cue in r.cues)
+    return [{"exercise_id": e, "cue": k, "count": v} for (e, k), v in c.most_common(n)]
 
 
 async def last_session_at(
@@ -363,6 +413,12 @@ def _same_versions(a: dict[str, Any], b: dict[str, Any]) -> bool:
 async def trends(
     db: AsyncSession, p: Principal, exercise_id: str | None = None
 ) -> list[dict[str, Any]]:
+    return await trends_for_subject(db, p.subject_id, exercise_id)
+
+
+async def trends_for_subject(
+    db: AsyncSession, subject_id: uuid.UUID, exercise_id: str | None = None
+) -> list[dict[str, Any]]:
     """세션·운동마다 점 하나. 값은 센 반복(완전+부분)의 최대 이동량 중앙값.
 
     엔진이나 운동 정의의 판이 바뀐 점에는 `break_before`를 두고, 판이 다른 값과는 비교하지 않는다.
@@ -370,7 +426,7 @@ async def trends(
     q = (
         select(SessionSet, ExerciseSession)
         .join(ExerciseSession, ExerciseSession.id == SessionSet.session_id)
-        .where(ExerciseSession.subject_id == p.subject_id)
+        .where(ExerciseSession.subject_id == subject_id)
         .order_by(ExerciseSession.started_at, SessionSet.created_at)
     )
     if exercise_id is not None:
@@ -423,6 +479,83 @@ async def trends(
         if point["value"] is not None:
             last_valued[st.exercise_id] = point
     return points
+
+
+# ── 코치 목록 요약(SPEC 5.2 C1·C5) ─────────────────────────────
+
+# 요일과 "이번 주"는 한국 시간으로 센다(R1은 국내 기관만, ADR 0006).
+LOCAL_TZ = ZoneInfo("Asia/Seoul")
+RECENT_DAYS = 30
+ATTENTION_DAYS = 7
+
+
+def local_date(t: datetime) -> date:
+    return t.astimezone(LOCAL_TZ).date()
+
+
+def week_start(now: datetime) -> date:
+    d = local_date(now)
+    return d - timedelta(days=d.weekday())
+
+
+async def coach_overview(
+    db: AsyncSession, subject_ids: list[uuid.UUID], now: datetime
+) -> dict[uuid.UUID, dict[str, Any]]:
+    """회원(가명 ID)마다: 최근 운동 시각, 이번 주 운동한 날 수, 최근 7일 통증 중지,
+    최근 30일 측정 품질과 가장 자주 나온 안내."""
+    out: dict[uuid.UUID, dict[str, Any]] = {
+        s: {
+            "last_session_at": None,
+            "week_days": 0,
+            "pain_stop_at": None,
+            "quality": None,
+            "top_cue": None,
+        }
+        for s in subject_ids
+    }
+    if not subject_ids:
+        return out
+    for sid, last in (await last_session_at(db, subject_ids)).items():
+        out[sid]["last_session_at"] = last
+    since = now - timedelta(days=RECENT_DAYS)
+    sessions = (
+        await db.scalars(
+            select(ExerciseSession).where(
+                ExerciseSession.subject_id.in_(subject_ids), ExerciseSession.started_at >= since
+            )
+        )
+    ).all()
+    if not sessions:
+        return out
+    reps = (
+        await db.execute(
+            select(SessionSet.session_id, SessionSet.exercise_id, Rep.result, Rep.quality, Rep.cues)
+            .join(Rep, Rep.set_id == SessionSet.id)
+            .where(SessionSet.session_id.in_([x.id for x in sessions]))
+        )
+    ).all()
+    by_session: dict[uuid.UUID, list[Any]] = {}
+    for r in reps:
+        by_session.setdefault(r.session_id, []).append(r)
+    monday = week_start(now)
+    pain_since = now - timedelta(days=ATTENTION_DAYS)
+    days: dict[uuid.UUID, set[date]] = {}
+    all_reps: dict[uuid.UUID, list[Any]] = {}
+    for x in sessions:
+        rs = by_session.get(x.id, [])
+        all_reps.setdefault(x.subject_id, []).extend(rs)
+        if local_date(x.started_at) >= monday and any(r.result != "unmeasured" for r in rs):
+            days.setdefault(x.subject_id, set()).add(local_date(x.started_at))
+        if x.stop_reason == "pain" and x.started_at >= pain_since:
+            o = out[x.subject_id]
+            if o["pain_stop_at"] is None or x.started_at > o["pain_stop_at"]:
+                o["pain_stop_at"] = x.started_at
+    for sid, rs in all_reps.items():
+        out[sid]["week_days"] = len(days.get(sid, set()))
+        out[sid]["quality"] = quality_of([(r.result, r.quality) for r in rs])
+        top = _top_cues(rs, 1)
+        out[sid]["top_cue"] = top[0] if top else None
+    return out
 
 
 # ── 내 데이터(SPEC 5.1 U11, 9.3) ──────────────────────────────

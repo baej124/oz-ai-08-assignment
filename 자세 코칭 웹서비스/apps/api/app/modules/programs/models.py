@@ -1,6 +1,6 @@
 """운동 구성과 변경 이력(SPEC 5.2 C3). 바꿀 때마다 새 version을 만들고 이전 것은 지우지 않는다.
 
-화면과 API는 P6에서 만든다. 테이블은 P3에서 SPEC 9.2와 함께 만든다.
+코치 메모(C4)는 판마다 하나씩 `note`에 둔다(마이그레이션 0002).
 """
 
 import uuid
@@ -21,9 +21,14 @@ class Program(Base):
     member_id: Mapped[uuid.UUID] = ref("users", index=False)
     version: Mapped[int] = mapped_column(Integer)
     created_by: Mapped[uuid.UUID] = ref("users")
+    # 회원에게 보이는 짧은 코치 메모(SPEC 5.2 C4). 금지 표현은 저장 전에 거른다.
+    note: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[CreatedAt]
 
-    __table_args__ = (UniqueConstraint("member_id", "version"),)
+    __table_args__ = (
+        UniqueConstraint("member_id", "version"),
+        CheckConstraint("char_length(note) <= 200", name="note_length"),
+    )
 
 
 class ProgramItem(Base):

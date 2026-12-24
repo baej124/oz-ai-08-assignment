@@ -21,10 +21,10 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="state state-empty">{children}</div>;
 }
 
-export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+export function ErrorState({ error, onRetry, tone = "member" }: { error: unknown; onRetry?: () => void; tone?: "member" | "staff" }) {
   return (
     <div className="state state-error" role="alert">
-      <p>{errorMessage(error)}</p>
+      <p>{errorMessage(error, tone)}</p>
       {onRetry && (
         <button type="button" className="btn" onClick={onRetry}>
           다시 시도

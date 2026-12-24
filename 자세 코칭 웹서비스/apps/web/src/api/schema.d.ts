@@ -194,6 +194,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coach/members/{member_id}/program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Member Program */
+        get: operations["member_program_api_v1_coach_members__member_id__program_get"];
+        /** Save Member Program */
+        put: operations["save_member_program_api_v1_coach_members__member_id__program_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/exercises": {
         parameters: {
             query?: never;
@@ -527,12 +545,38 @@ export interface components {
              */
             ended: true;
         };
+        /**
+         * Attention
+         * @description 확인 필요(SPEC 5.2 C5). 색이 아니라 문장으로 보여준다(DESIGN 7.6).
+         */
+        Attention: {
+            /**
+             * At
+             * @description pain_stop: 통증으로 중지한 세션 시작 시각
+             */
+            at?: string | null;
+            /**
+             * Days
+             * @description inactive: 운동 기록이 없는 날 수
+             */
+            days?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pain_stop" | "inactive";
+        };
         /** AuditEventOut */
         AuditEventOut: {
             /** Action */
             action: string;
             /** Actor Id */
             actor_id: string | null;
+            /**
+             * Actor Name
+             * @description 이 기관 사람이면 이름
+             */
+            actor_name?: string | null;
             /**
              * At
              * Format: date-time
@@ -549,6 +593,11 @@ export interface components {
             } | null;
             /** Target Id */
             target_id: string | null;
+            /**
+             * Target Name
+             * @description 대상이 이 기관 사람이면 이름
+             */
+            target_name?: string | null;
             /** Target Type */
             target_type: string | null;
         };
@@ -588,6 +637,18 @@ export interface components {
              * @enum {string}
              */
             type: "service" | "health" | "external_llm" | "improvement";
+        };
+        /** CueCount */
+        CueCount: {
+            /** Count */
+            count: number;
+            /**
+             * Cue
+             * @description 운동 정의의 안내 id
+             */
+            cue: string;
+            /** Exercise Id */
+            exercise_id: string;
         };
         /** DeletionIn */
         DeletionIn: {
@@ -751,17 +812,27 @@ export interface components {
         /** MemberDetail */
         MemberDetail: {
             /**
+             * Assigned At
+             * Format: date-time
+             */
+            assigned_at: string;
+            /**
              * Id
              * Format: uuid
              */
             id: string;
             /** Name */
             name: string;
+            program: components["schemas"]["ProgramVersion"] | null;
             /** Sessions */
             sessions: components["schemas"]["SessionSummary"][];
+            /** Trends */
+            trends: components["schemas"]["TrendPointOut"][];
         };
-        /** MemberSummary */
-        MemberSummary: {
+        /** MemberRow */
+        MemberRow: {
+            /** Attention */
+            attention: components["schemas"]["Attention"][];
             /**
              * Id
              * Format: uuid
@@ -771,6 +842,23 @@ export interface components {
             last_session_at: string | null;
             /** Name */
             name: string;
+            /**
+             * Quality
+             * @description 최근 30일 측정 품질. 기록이 없으면 null
+             */
+            quality: ("good" | "fair" | "low") | null;
+            /** @description 최근 30일 가장 자주 나온 안내 */
+            top_cue: components["schemas"]["CueCount"] | null;
+            /**
+             * Week Done
+             * @description 이번 주(월요일부터, 한국 시간) 운동한 날 수
+             */
+            week_done: number;
+            /**
+             * Week Planned
+             * @description 이번 주 오늘까지 운동 구성에 잡힌 날 수
+             */
+            week_planned: number;
         };
         /** OrgOut */
         OrgOut: {
@@ -781,6 +869,30 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** ProgramIn */
+        ProgramIn: {
+            /** Items */
+            items: components["schemas"]["ProgramItemIO"][];
+            /**
+             * Note
+             * @description 회원에게 보이는 메모(200자 이하)
+             */
+            note?: string | null;
+        };
+        /** ProgramItemIO */
+        ProgramItemIO: {
+            /** Exercise Id */
+            exercise_id: string;
+            /** Reps */
+            reps: number;
+            /** Sets */
+            sets: number;
+            /**
+             * Weekdays
+             * @description 0=월 … 6=일
+             */
+            weekdays: number[];
         };
         /** ProgramItemOut */
         ProgramItemOut: {
@@ -805,6 +917,48 @@ export interface components {
             created_at: string;
             /** Items */
             items: components["schemas"]["ProgramItemOut"][];
+            /**
+             * Note
+             * @description 코치 메모. 없으면 null
+             */
+            note: string | null;
+            /** Version */
+            version: number;
+        };
+        /** ProgramPage */
+        ProgramPage: {
+            current: components["schemas"]["ProgramVersion"] | null;
+            /**
+             * History
+             * @description 최근 판부터(현재 판 포함)
+             */
+            history: components["schemas"]["ProgramVersion"][];
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+            /** Member Name */
+            member_name: string;
+        };
+        /** ProgramVersion */
+        ProgramVersion: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Created By Name */
+            created_by_name: string | null;
+            /** Items */
+            items: components["schemas"]["ProgramItemIO"][];
+            /** Note */
+            note: string | null;
             /** Version */
             version: number;
         };
@@ -924,19 +1078,26 @@ export interface components {
         };
         /** SessionSummary */
         SessionSummary: {
+            /** Cues */
+            cues: components["schemas"]["CueCount"][];
             /** Ended At */
             ended_at: string | null;
             /** Engine Version */
             engine_version: string;
+            /** Exercises */
+            exercises: string[];
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Quality */
+            quality: ("good" | "fair" | "low") | null;
             /** Rep Counts */
             rep_counts: {
                 [key: string]: number;
             };
+            shadow?: components["schemas"]["ShadowSummary"] | null;
             /**
              * Started At
              * Format: date-time
@@ -1009,6 +1170,18 @@ export interface components {
             /** Retention Days */
             retention_days?: number | null;
         };
+        /**
+         * ShadowSummary
+         * @description 섀도 모드 모델 결과(시험 중, SPEC 8.1). 회원에게 보이지 않는다.
+         */
+        ShadowSummary: {
+            /** Mean P Correct */
+            mean_p_correct: number;
+            /** Model Versions */
+            model_versions: string[];
+            /** Scored Reps */
+            scored_reps: number;
+        };
         /** StopIn */
         StopIn: {
             /**
@@ -1062,6 +1235,43 @@ export interface components {
              * Value
              * @description 센 반복의 최대 이동량 중앙값. 센 반복이 없으면 null
              */
+            value: number | null;
+        };
+        /** TrendPointOut */
+        TrendPointOut: {
+            /** Break Before */
+            break_before: boolean;
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "up" | "down" | "similar" | "not_comparable";
+            /** Counted */
+            counted: number;
+            /** Exercise Id */
+            exercise_id: string;
+            /** Full */
+            full: number;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Target */
+            target: number | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "deg" | "ratio";
+            /** Unmeasured */
+            unmeasured: number;
+            /** Value */
             value: number | null;
         };
         /** TrendsOut */
@@ -1519,7 +1729,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MemberSummary"][];
+                    "application/json": components["schemas"]["MemberRow"][];
                 };
             };
         };
@@ -1542,6 +1752,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    member_program_api_v1_coach_members__member_id__program_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_member_program_api_v1_coach_members__member_id__program_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramVersion"];
                 };
             };
             /** @description Validation Error */

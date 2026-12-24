@@ -21,7 +21,7 @@ from typing import Any
 
 import numpy as np
 import structlog
-from sqlalchemy import insert
+from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -148,3 +148,35 @@ async def save_shadow_scores(
     except Exception as exc:  # 섀도 점수는 반복 저장을 막지 않는다
         log.warning("pose_shadow_score_skipped", exercise_id=exercise_id, error=type(exc).__name__)
         return 0
+
+
+async def shadow_summary(
+    db: AsyncSession, rep_ids_by_key: dict[uuid.UUID, list[uuid.UUID]]
+) -> dict[uuid.UUID, dict[str, Any]]:
+    """묶음(세션)마다 섀도 점수의 개수, 평균, 모델 판. 코치 화면의 "시험 중인 기능" 구역에만 쓴다.
+
+    점수가 없는 묶음은 결과에 넣지 않는다.
+    """
+    all_ids = [r for ids in rep_ids_by_key.values() for r in ids]
+    if not all_ids:
+        return {}
+    rows = (
+        await db.execute(
+            select(ModelScore.rep_id, ModelScore.score, ModelScore.model_version).where(
+                ModelScore.rep_id.in_(all_ids), ModelScore.shadow.is_(True)
+            )
+        )
+    ).all()
+    by_rep: dict[uuid.UUID, list[tuple[float, str]]] = {}
+    for rep_id, score, version in rows:
+        by_rep.setdefault(rep_id, []).append((score, version))
+    out: dict[uuid.UUID, dict[str, Any]] = {}
+    for key, ids in rep_ids_by_key.items():
+        found = [x for r in ids for x in by_rep.get(r, [])]
+        if found:
+            out[key] = {
+                "scored_reps": len(found),
+                "mean_p_correct": sum(s for s, _ in found) / len(found),
+                "model_versions": sorted({v for _, v in found}),
+            }
+    return out

@@ -646,3 +646,119 @@ legend {
   padding: 0;
   list-style: none;
 }
+
+/* 코치·관리자(DESIGN 7.6) */
+.attention ul {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.attention li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.attention li > span {
+  flex: 1;
+}
+
+.filters .field {
+  flex: 0 1 240px;
+}
+
+.inline-form {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+}
+
+textarea {
+  padding: 8px 12px;
+  border: 1px solid var(--field);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+textarea[aria-invalid="true"] {
+  border: 2px solid var(--stop);
+}
+
+.program-editor {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.program-editor > li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.program-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-left: 36px;
+}
+
+.program-item .field input {
+  width: 96px;
+}
+
+.weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 0;
+}
+
+.weekdays legend {
+  width: 100%;
+  margin-bottom: 0;
+  font-weight: 400;
+}
+
+.history {
+  padding-left: 0;
+  list-style: none;
+}
+
+.history > li {
+  margin-bottom: 16px;
+}
+
+.trial {
+  margin-top: 48px;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.trial summary {
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.coach-note {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--mat);
+}
+
+.coach-note h2 {
+  margin: 0 0 4px;
+  font-size: inherit;
+}
+
+.coach-note p {
+  margin: 0;
+}

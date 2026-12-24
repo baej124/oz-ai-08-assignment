@@ -280,9 +280,11 @@ class AssignmentPatch(Strict):
 class AuditEventOut(BaseModel):
     id: uuid.UUID
     actor_id: uuid.UUID | None
+    actor_name: str | None = Field(None, description="이 기관 사람이면 이름")
     action: str
     target_type: str | None
     target_id: uuid.UUID | None
+    target_name: str | None = Field(None, description="대상이 이 기관 사람이면 이름")
     meta: dict[str, object] | None
     at: datetime
 
@@ -379,6 +381,14 @@ async def list_audit_events(
     p: AdminPrincipal, db: Db, page: Annotated[Page, Depends()]
 ) -> AuditPage:
     items, cursor = await audit.list_events(db, page.cursor, page.limit)
+    names = await service.user_names(
+        db,
+        [i["actor_id"] for i in items if i["actor_id"]]
+        + [i["target_id"] for i in items if i["target_type"] == "user" and i["target_id"]],
+    )
+    for i in items:
+        i["actor_name"] = names.get(i["actor_id"])
+        i["target_name"] = names.get(i["target_id"]) if i["target_type"] == "user" else None
     return AuditPage.model_validate({"items": items, "next_cursor": cursor})
 
 

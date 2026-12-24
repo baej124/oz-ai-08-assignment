@@ -1,6 +1,6 @@
 // 화면 경로(DESIGN 6장). 로그인 확인 → 역할 확인 → (회원) 필수 동의 확인 순서로 막는다.
-import { lazy, Suspense, useState } from "react";
-import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   BrowserRouter,
   Navigate,
@@ -8,13 +8,18 @@ import {
   Route,
   Routes,
   useLocation,
-  useNavigate,
 } from "react-router";
-import { api, type Me } from "./api/client";
+import type { Me } from "./api/client";
 import { useDocumentVersions, useMe } from "./api/queries";
 import { queryClient } from "./app/runtime";
+import { AuditPage } from "./features/admin/AuditPage";
+import { SettingsPage } from "./features/admin/SettingsPage";
+import { UsersPage } from "./features/admin/UsersPage";
 import { InvitePage, LoginPage } from "./features/auth/AuthPages";
 import { homeFor } from "./features/auth/home";
+import { MemberDetailPage } from "./features/coach/MemberDetailPage";
+import { MembersPage } from "./features/coach/MembersPage";
+import { ProgramPage } from "./features/coach/ProgramPage";
 import { CheckPage } from "./features/member/CheckPage";
 import { missingRequired } from "./features/member/consents";
 import { MemberLayout } from "./features/member/MemberLayout";
@@ -22,6 +27,7 @@ import { PrivacyPage } from "./features/member/PrivacyPage";
 import { ResultPage } from "./features/member/ResultPage";
 import { TodayPage } from "./features/member/TodayPage";
 import { WelcomePage } from "./features/member/WelcomePage";
+import { StaffLayout } from "./features/staff/StaffLayout";
 import { ErrorState, Loading } from "./ui/ui";
 
 // 차트(Recharts)와 운동 화면(측정 엔진·카메라)은 쓸 때 불러온다.
@@ -107,40 +113,15 @@ function Member({
   );
 }
 
-/** 코치·관리자 화면은 P6에서 만든다. 지금은 역할 확인과 로그아웃만 둔다. */
-function StaffPlaceholder({ role }: { role: "coach" | "admin" }) {
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
+/** 코치·관리자 화면: 그 역할만. 다른 역할이면 자기 첫 화면으로 */
+function Staff({ role, page }: { role: "coach" | "admin"; page: React.ReactNode }) {
   return (
     <RequireAuth>
       {(me) =>
         me.role !== role ? (
           <Navigate to={homeFor(me, null)} replace />
         ) : (
-          <div className="shell staff">
-            <main id="main" className="page">
-              <h1>{role === "coach" ? "회원 목록" : "계정 관리"}</h1>
-              <p>이 화면은 다음 단계에서 제공합니다.</p>
-              <button
-                type="button"
-                className="btn"
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  try {
-                    await api("/auth/logout", { method: "POST" });
-                  } catch {
-                    // 이미 끝난 로그인이어도 로그인 화면으로 보낸다.
-                  }
-                  qc.clear();
-                  navigate("/login", { replace: true });
-                }}
-              >
-                {busy ? "로그아웃 중" : "로그아웃"}
-              </button>
-            </main>
-          </div>
+          <StaffLayout me={me}>{page}</StaffLayout>
         )
       }
     </RequireAuth>
@@ -211,8 +192,35 @@ export function App() {
               />
             }
           />
-          <Route path="/coach/*" element={<StaffPlaceholder role="coach" />} />
-          <Route path="/admin/*" element={<StaffPlaceholder role="admin" />} />
+          <Route
+            path="/coach"
+            element={<Staff role="coach" page={<MembersPage />} />}
+          />
+          <Route
+            path="/coach/members/:id"
+            element={<Staff role="coach" page={<MemberDetailPage />} />}
+          />
+          <Route
+            path="/coach/members/:id/program"
+            element={<Staff role="coach" page={<ProgramPage />} />}
+          />
+          <Route path="/coach/*" element={<Navigate to="/coach" replace />} />
+          <Route
+            path="/admin/users"
+            element={<Staff role="admin" page={<UsersPage />} />}
+          />
+          <Route
+            path="/admin/audit"
+            element={<Staff role="admin" page={<AuditPage />} />}
+          />
+          <Route
+            path="/admin/settings"
+            element={<Staff role="admin" page={<SettingsPage />} />}
+          />
+          <Route
+            path="/admin/*"
+            element={<Navigate to="/admin/users" replace />}
+          />
           {DevMeasure && (
             <Route
               path="/dev/measure"

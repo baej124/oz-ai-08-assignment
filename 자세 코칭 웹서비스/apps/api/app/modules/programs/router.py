@@ -25,6 +25,7 @@ class ProgramItemOut(BaseModel):
 class ProgramOut(BaseModel):
     version: int
     created_at: datetime
+    note: str | None = Field(description="코치 메모. 없으면 null")
     items: list[ProgramItemOut]
 
 

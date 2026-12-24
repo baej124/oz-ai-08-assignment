@@ -440,7 +440,7 @@ UI-PRMD의 Kinect 좌표와 MediaPipe의 월드 좌표에 공통으로 있는 �
 | `memberships` | `org_id`, `user_id`, `role`, `subject_id` |
 | `coach_assignments` | `org_id`, `coach_id`, `member_id`, `started_at`, `ended_at` |
 | `consents` | `user_id`, `type`, `document_version`, `granted_at`, `revoked_at` |
-| `programs`, `program_items` | `member_id`, `version`, `exercise_id`, `sets`, `reps`, `weekdays` |
+| `programs`, `program_items` | `member_id`, `version`, `note`(코치 메모, 200자 이하), `exercise_id`, `sets`, `reps`, `weekdays` |
 | `exercise_sessions` | `id`, `org_id`, `subject_id`, `started_at`, `status`, `stop_reason`, `engine_version` |
 | `session_sets` | `session_id`, `exercise_id`, `exercise_version`, `target`, `calibration_json` |
 | `reps` | `set_id`, `seq`, `result`, `peak`, `duration_ms`, `quality`, `cues`, `features` |

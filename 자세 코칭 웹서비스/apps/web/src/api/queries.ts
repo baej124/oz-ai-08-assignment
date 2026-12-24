@@ -1,6 +1,22 @@
 // 서버 상태 읽기(TanStack Query). 화면은 이 훅만 쓴다.
-import { useQuery } from "@tanstack/react-query";
-import { api, ApiError, type DocumentVersions, type Exercise, type Me, type Program, type SessionDetail, type TrendsOut } from "./client";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import {
+  api,
+  ApiError,
+  type AssignmentOut,
+  type AuditPage,
+  type DocumentVersions,
+  type Exercise,
+  type Me,
+  type MemberDetail,
+  type MemberRow,
+  type Program,
+  type ProgramPage,
+  type SessionDetail,
+  type SettingsOut,
+  type TrendsOut,
+  type UserPage,
+} from "./client";
 
 export const qk = {
   me: ["me"] as const,
@@ -9,6 +25,13 @@ export const qk = {
   consents: ["me", "consents"] as const,
   session: (id: string) => ["session", id] as const,
   trends: (exercise: string | null) => ["me", "trends", exercise] as const,
+  coachMembers: ["coach", "members"] as const,
+  coachMember: (id: string) => ["coach", "members", id] as const,
+  coachProgram: (id: string) => ["coach", "members", id, "program"] as const,
+  users: ["admin", "users"] as const,
+  assignments: ["admin", "assignments"] as const,
+  audit: ["admin", "audit"] as const,
+  settings: ["admin", "settings"] as const,
 };
 
 /** 로그인하지 않았으면 null */
@@ -52,4 +75,46 @@ export function useTrends(exercise: string | null) {
     queryKey: qk.trends(exercise),
     queryFn: () => api<TrendsOut>("/me/trends", { query: { exercise_id: exercise ?? undefined } }),
   });
+}
+
+// 코치 화면(DESIGN 7.6)
+export function useCoachMembers() {
+  return useQuery({ queryKey: qk.coachMembers, queryFn: () => api<MemberRow[]>("/coach/members") });
+}
+
+export function useCoachMember(id: string) {
+  return useQuery({ queryKey: qk.coachMember(id), queryFn: () => api<MemberDetail>(`/coach/members/${id}`), retry: false });
+}
+
+export function useCoachProgram(id: string) {
+  return useQuery({ queryKey: qk.coachProgram(id), queryFn: () => api<ProgramPage>(`/coach/members/${id}/program`), retry: false });
+}
+
+// 관리자 화면(DESIGN 7.7). 목록은 커서로 더 불러온다.
+const PAGE = "100";
+
+export function useUsers() {
+  return useInfiniteQuery({
+    queryKey: qk.users,
+    queryFn: ({ pageParam }) => api<UserPage>("/admin/users", { query: { cursor: pageParam, limit: PAGE } }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+  });
+}
+
+export function useAssignments() {
+  return useQuery({ queryKey: qk.assignments, queryFn: () => api<AssignmentOut[]>("/admin/assignments") });
+}
+
+export function useAuditEvents() {
+  return useInfiniteQuery({
+    queryKey: qk.audit,
+    queryFn: ({ pageParam }) => api<AuditPage>("/admin/audit-events", { query: { cursor: pageParam, limit: "50" } }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+  });
+}
+
+export function useSettings() {
+  return useQuery({ queryKey: qk.settings, queryFn: () => api<SettingsOut>("/admin/settings") });
 }

@@ -38,6 +38,17 @@ function PlanTable({ items }: { items: readonly PlanItem[] }) {
   );
 }
 
+/** 코치가 운동 구성과 함께 남긴 메모 */
+function CoachNote({ note }: { note: string | null | undefined }) {
+  if (!note) return null;
+  return (
+    <section className="coach-note" aria-labelledby="coach-note-title">
+      <h2 id="coach-note-title">코치 메모</h2>
+      <p>{note}</p>
+    </section>
+  );
+}
+
 function SelfPicker({ value, onChange }: { value: PlanItem[]; onChange: (v: PlanItem[]) => void }) {
   const get = (id: string) => value.find((i) => i.exerciseId === id);
   const toggle = (id: string, on: boolean) =>
@@ -108,10 +119,12 @@ export function TodayPage() {
             약 {estimateMinutes(assigned)}분{needs(assigned)}
           </p>
           <PlanTable items={assigned} />
+          <CoachNote note={program.data?.note} />
         </>
       ) : (
         <>
           <h1>오늘의 운동</h1>
+          <CoachNote note={program.data?.note} />
           <p>{program.data ? "오늘은 정해진 운동이 없어요. 하고 싶은 운동을 골라도 돼요." : "아직 코치가 정한 운동이 없어요. 하고 싶은 운동을 골라요."}</p>
           <SelfPicker value={picked} onChange={setPicked} />
           {picked.length > 0 && (

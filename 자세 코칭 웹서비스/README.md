@@ -74,13 +74,16 @@ docker compose -f compose.yaml -f compose.dev.yaml up --build -d --wait
 docker compose -f compose.yaml -f compose.dev.yaml exec api python -m app.seed
 npx --prefix apps/web playwright install chromium   # 처음 한 번
 npx --prefix apps/web playwright test member
+npx --prefix apps/web playwright test coach admin
 ```
 
 시험은 카메라 대신 관절 좌표 기록 파일(`tests/fixtures/pose/squat-side-10.json`, 측정 엔진의 합성기로 만든 옆모습 스쿼트 10회)을 재생하는 시험 전용 빌드(`VITE_POSE_REPLAY=1`, `apps/web/dist-e2e`)를 5173번에 띄워 쓴다. 배포 빌드에는 재생 코드가 들어가지 않는다. 시연 회원 `member1.a`에 운동 기록이 쌓이고, `member2.a`는 건강 관련 정보 동의를 철회한 상태로 끝난다(다시 돌리면 동의부터 다시 한다). 실제 카메라와 MediaPipe 연결은 개발용 측정 화면으로 따로 확인한다.
 
+코치·관리자 화면(P6): 코치는 `/coach`(담당 회원·확인 필요) → 회원 상세 → 운동 구성 편집(판마다 이력, 회원에게 보이는 메모), 관리자는 `/admin/users`(초대·역할·비활성화·담당 배정), `/admin/audit`(감사 기록), `/admin/settings`(외부 LLM 사용, 보관 기간, 운동 정의 검토 여부). 코치 시험은 시연 회원 `member1.a`의 운동 구성을 바꿨다가 끝에 오늘이 아닌 요일로 되돌리고, 관리자 시험은 매번 새 시험 계정(`e2e-*@demo.invalid`)을 만들어 비활성 상태로 남긴다. 기준(한국 시간, 확인 필요, 수행률, 메모의 금지 표현)은 [ADR 0006](docs/adr/0006-coach-admin.md).
+
 ## 자세 분류 모델 (P5, 섀도 모드)
 
-반복 1회가 기준 동작과 비슷한지를 확률로 내는 모델이다. **결과는 서버에 저장만 하고 화면에 보여주지 않는다**(SPEC 8.1). 숫자와 한계는 [모델 카드](models/pose-classifier/v1/MODEL_CARD.md), 결정 사항은 [ADR 0005](docs/adr/0005-pose-classifier.md).
+반복 1회가 기준 동작과 비슷한지를 확률로 내는 모델이다. **결과는 서버에 저장하고 회원에게 보여주지 않는다**(SPEC 8.1). 코치 회원 상세의 접힌 "시험 중인 기능" 구역에만 세션별 요약이 나온다(DESIGN 7.6). 숫자와 한계는 [모델 카드](models/pose-classifier/v1/MODEL_CARD.md), 결정 사항은 [ADR 0005](docs/adr/0005-pose-classifier.md).
 
 학습 데이터 UI-PRMD(PDDL 1.0)는 커밋하지 않는다. 저자 페이지(<https://www.idahofallshighered.org/vakanski/ui-prmd.html>)에 연결된 Zenodo 사본(record 23104965)에서 `Segmented Movements.zip`, `Incorrect Segmented Movements.zip`을 받아 MD5를 확인한 뒤(값은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) `ml/data/raw/` 아래에 푼다. Kinect 폴더만 있으면 되며 폴더 이름은 상관없다.
 

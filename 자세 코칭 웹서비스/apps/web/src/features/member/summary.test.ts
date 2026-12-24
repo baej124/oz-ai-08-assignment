@@ -70,6 +70,7 @@ describe("오늘의 운동 계획", () => {
     const program = {
       version: 1,
       created_at: "2026-12-01T00:00:00Z",
+      note: null,
       items: [
         { exercise_id: "squat", sets: 2, reps: 10, weekdays: [0, 2] },
         { exercise_id: "side_lunge", sets: 2, reps: 8, weekdays: [3] },

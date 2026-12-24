@@ -16,6 +16,20 @@ export type TrendPoint = Schemas["TrendPoint"];
 export type ConsentType = Schemas["ConsentItem"]["type"];
 export type DocumentVersions = Schemas["DocumentVersions"];
 export type StopReason = Schemas["StopIn"]["reason"];
+export type MemberRow = Schemas["MemberRow"];
+export type MemberDetail = Schemas["MemberDetail"];
+export type SessionSummary = Schemas["SessionSummary"];
+export type ProgramPage = Schemas["ProgramPage"];
+export type ProgramVersion = Schemas["ProgramVersion"];
+export type ProgramItemIO = Schemas["ProgramItemIO"];
+export type UserOut = Schemas["UserOut"];
+export type UserPage = Schemas["UserPage"];
+export type InviteOut = Schemas["InviteOut"];
+export type AssignmentOut = Schemas["AssignmentOut"];
+export type AuditEventOut = Schemas["AuditEventOut"];
+export type AuditPage = Schemas["AuditPage"];
+export type SettingsOut = Schemas["SettingsOut"];
+export type Role = UserOut["role"];
 
 export const API_BASE = "/api/v1";
 const CSRF_COOKIE = "lbc_csrf";
@@ -107,8 +121,49 @@ export async function apiBlob(path: string, o: RequestOptions = {}): Promise<Blo
   return (await send(path, o)).blob();
 }
 
+/** 코치·관리자 화면의 오류 문장(~합니다 말투). 처리하지 않는 코드는 null */
+function staffMessage(e: ApiError): string | null {
+  if (e.offline) return "서버에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.";
+  switch (e.code) {
+    case "not_authenticated":
+      return "로그인이 끝났습니다. 다시 로그인해 주세요.";
+    case "not_found":
+      return "이 기록을 찾을 수 없습니다. 담당 회원인지 확인해 주세요.";
+    case "csrf_failed":
+    case "origin_not_allowed":
+      return "보안 확인이 끝나지 않았습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.";
+    case "forbidden_terms":
+      return "메모에 쓸 수 없는 표현이 있습니다. 표시된 표현을 바꿔 주세요.";
+    case "note_too_long":
+      return "메모는 200자까지 쓸 수 있습니다. 줄여 주세요.";
+    case "program_conflict":
+      return "다른 사람이 먼저 운동 구성을 바꿨습니다. 새로 불러온 뒤 다시 저장해 주세요.";
+    case "program_items_count":
+    case "duplicate_exercise":
+    case "unknown_exercise":
+    case "invalid_weekdays":
+      return "운동 구성을 저장하지 못했습니다. 운동은 1~6개, 운동마다 요일을 하나 이상 골라 주세요.";
+    case "last_admin":
+      return "마지막 관리자는 역할을 바꾸거나 비활성화할 수 없습니다. 다른 관리자를 먼저 지정해 주세요.";
+    case "already_member":
+      return "이미 이 이메일로 가입한 사람이 있습니다. 이메일을 확인해 주세요.";
+    case "already_assigned":
+      return "이 회원에게는 이미 담당 코치가 있습니다. 기존 배정을 끝낸 뒤 다시 배정해 주세요.";
+    case "role_mismatch":
+      return "코치와 회원을 바르게 골라 주세요.";
+    case "validation_error":
+      return "입력한 값을 확인해 주세요.";
+    default:
+      return null;
+  }
+}
+
 /** 화면에 보여 줄 오류 문장: 무슨 일이 있었는지 + 무엇을 하면 되는지(DESIGN 9장). */
-export function errorMessage(e: unknown): string {
+export function errorMessage(e: unknown, tone: "member" | "staff" = "member"): string {
+  if (tone === "staff") {
+    if (e instanceof ApiError) return staffMessage(e) ?? `요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요. (문의 번호 ${e.requestId ?? e.code})`;
+    return "문제가 생겼습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.";
+  }
   if (e instanceof ApiError) {
     if (e.offline) return "서버에 연결할 수 없어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.";
     switch (e.code) {

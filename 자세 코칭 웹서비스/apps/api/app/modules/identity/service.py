@@ -431,19 +431,20 @@ class AssignedMember:
     user_id: uuid.UUID
     name: str
     subject_id: uuid.UUID
+    assigned_at: datetime
 
 
 async def assigned_members(db: AsyncSession, coach_id: uuid.UUID) -> list[AssignedMember]:
     rows = (
         await db.execute(
-            select(User.id, User.name, Membership.subject_id)
+            select(User.id, User.name, Membership.subject_id, CoachAssignment.started_at)
             .join(Membership, Membership.user_id == User.id)
             .join(CoachAssignment, CoachAssignment.member_id == User.id)
             .where(CoachAssignment.coach_id == coach_id, CoachAssignment.ended_at.is_(None))
             .order_by(User.name, User.id)
         )
     ).all()
-    return [AssignedMember(r.id, r.name, r.subject_id) for r in rows]
+    return [AssignedMember(r.id, r.name, r.subject_id, r.started_at) for r in rows]
 
 
 async def assigned_member(
@@ -453,3 +454,21 @@ async def assigned_member(
         if m.user_id == member_id:
             return m
     return None
+
+
+async def user_names(db: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """같은 기관 사람의 이름. 감사 기록·변경 이력 표시용
+
+    행 수준 보안으로 다른 기관 사람은 보이지 않는다.
+    """
+    wanted = sorted({i for i in ids if i is not None}, key=str)
+    if not wanted:
+        return {}
+    rows = (
+        await db.execute(
+            select(User.id, User.name)
+            .join(Membership, Membership.user_id == User.id)
+            .where(User.id.in_(wanted))
+        )
+    ).all()
+    return {r.id: r.name for r in rows}
