@@ -1,0 +1,33 @@
+{
+  "id": "14",
+  "description": "힘들어서 중지(스쿼트 6회)",
+  "facts": {
+    "status": "중지",
+    "stop_reason": "힘들어서 멈춤",
+    "total_counted": 6,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 6,
+        "reached_target_range": 4,
+        "partial": 2,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "depth_short",
+            "text": "가능하면 조금만 더 내려가 볼게요",
+            "count": 2
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

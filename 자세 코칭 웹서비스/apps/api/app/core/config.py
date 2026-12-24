@@ -38,6 +38,14 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
         "http://localhost:5173",
     ]
+    # 운동 리포트의 LLM(SPEC 12장). OpenAI 호환 /chat/completions 주소를 쓴다.
+    # off: 템플릿만, external: 상용 API(기관 허용 + 회원 동의 + 키가 모두 있어야 보냄), local: 로컬
+    # 모델
+    llm_mode: Literal["off", "external", "local"] = "off"
+    llm_base_url: str | None = None
+    llm_api_key: SecretStr | None = None
+    llm_model: str | None = None
+    llm_timeout_s: float = 30.0
     login_max_failures: int = 5
     login_window_s: int = 900
 

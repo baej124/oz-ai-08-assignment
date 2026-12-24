@@ -16,6 +16,7 @@ from app.modules.consent.router import router as consent_router
 from app.modules.identity.coach_router import coach
 from app.modules.identity.router import admin, auth, me_router
 from app.modules.programs.router import router as programs_router
+from app.modules.reports.router import router as reports_router
 from app.modules.sessions.router import router as sessions_router
 
 log = structlog.get_logger()
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
         consent_router,
         programs_router,
         sessions_router,
+        reports_router,
         coach,
         admin,
     )

@@ -1,0 +1,42 @@
+{
+  "id": "17",
+  "description": "통증으로 중지(두 가지 운동)",
+  "facts": {
+    "status": "중지",
+    "stop_reason": "아파서 멈춤",
+    "total_counted": 12,
+    "exercise_count": 2,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 10,
+        "reached_target_range": 10,
+        "partial": 0,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [],
+        "trend": "첫 기록"
+      },
+      {
+        "exercise_id": "split_lunge",
+        "name": "제자리 런지",
+        "sets": 1,
+        "target_reps_per_set": [
+          8
+        ],
+        "counted": 2,
+        "reached_target_range": 2,
+        "partial": 0,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

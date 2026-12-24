@@ -1,0 +1,33 @@
+{
+  "id": "06",
+  "description": "무릎 높이 들기 높이 부족 안내",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 20,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "knee_raise",
+        "name": "무릎 높이 들기",
+        "sets": 2,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 20,
+        "reached_target_range": 15,
+        "partial": 5,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "height_short",
+            "text": "무릎을 조금만 더 올려 볼게요",
+            "count": 5
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

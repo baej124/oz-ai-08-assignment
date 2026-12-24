@@ -24,6 +24,11 @@ class ExerciseInfo:
     cue_ids: frozenset[str]
     safety_note: str
     aid: str | None = None
+    # 안내 id → 회원에게 들려주는 문장(리포트 템플릿과 LLM 입력에 쓴다)
+    cue_texts: tuple[tuple[str, str], ...] = ()
+
+    def cue_text(self, cue_id: str) -> str:
+        return dict(self.cue_texts).get(cue_id, cue_id)
 
     @property
     def peak_max(self) -> float:
@@ -47,6 +52,9 @@ def _parse(raw: dict[str, object]) -> ExerciseInfo:
         cue_ids=frozenset(str(r["id"]) for r in rules if isinstance(r, dict)),
         safety_note=str(safety.get("note", "")),
         aid=str(safety["aid"]) if safety.get("aid") else None,
+        cue_texts=tuple(
+            (str(r["id"]), str(r.get("cue", ""))) for r in rules if isinstance(r, dict)
+        ),
     )
 
 

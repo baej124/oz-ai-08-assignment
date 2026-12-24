@@ -1,0 +1,27 @@
+{
+  "id": "15",
+  "description": "다른 일로 중지(앉았다 일어서기)",
+  "facts": {
+    "status": "중지",
+    "stop_reason": "다른 일로 멈춤",
+    "total_counted": 3,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "sit_to_stand",
+        "name": "앉았다 일어서기",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 3,
+        "reached_target_range": 3,
+        "partial": 0,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

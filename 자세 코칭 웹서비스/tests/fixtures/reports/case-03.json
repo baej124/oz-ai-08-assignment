@@ -1,0 +1,33 @@
+{
+  "id": "03",
+  "description": "스쿼트 부분 반복이 많음, 범위 줄어듦",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 10,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 10,
+        "reached_target_range": 3,
+        "partial": 7,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "depth_short",
+            "text": "가능하면 조금만 더 내려가 볼게요",
+            "count": 7
+          }
+        ],
+        "trend": "지난번보다 줄었음"
+      }
+    ]
+  }
+}

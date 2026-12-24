@@ -67,6 +67,11 @@ async def owned_session(db: AsyncSession, p: Principal, session_id: uuid.UUID) -
     return s
 
 
+async def get_session(db: AsyncSession, session_id: uuid.UUID) -> ExerciseSession | None:
+    """작업자(리포트)용: 권한 확인 없이 같은 기관(행 수준 보안) 안에서 세션을 찾는다."""
+    return await db.get(ExerciseSession, session_id)
+
+
 async def owned_set(
     db: AsyncSession, p: Principal, set_id: uuid.UUID
 ) -> tuple[SessionSet, ExerciseSession]:

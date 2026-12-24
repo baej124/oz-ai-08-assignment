@@ -1,0 +1,33 @@
+{
+  "id": "22",
+  "description": "스쿼트 2세트 50회",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 100,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 2,
+        "target_reps_per_set": [
+          50
+        ],
+        "counted": 100,
+        "reached_target_range": 85,
+        "partial": 15,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "too_fast",
+            "text": "조금 더 천천히 해 볼게요",
+            "count": 15
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

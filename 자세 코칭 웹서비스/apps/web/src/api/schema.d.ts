@@ -437,6 +437,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{session_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Report */
+        get: operations["read_report_api_v1_sessions__session_id__report_get"];
+        put?: never;
+        /** Create Report */
+        post: operations["create_report_api_v1_sessions__session_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{session_id}/sets": {
         parameters: {
             query?: never;
@@ -870,6 +888,18 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** PracticeTip */
+        PracticeTip: {
+            /**
+             * Based On
+             * @description 근거가 된 안내 id
+             */
+            based_on: string;
+            /** Exercise Id */
+            exercise_id: string;
+            /** Tip */
+            tip: string;
+        };
         /** ProgramIn */
         ProgramIn: {
             /** Items */
@@ -1002,6 +1032,35 @@ export interface components {
             seq: number;
             /** Started At Ms */
             started_at_ms: number;
+        };
+        /** ReportContent */
+        ReportContent: {
+            /** Did Well */
+            did_well: string[];
+            /** Headline */
+            headline: string;
+            /** Measurement Note */
+            measurement_note: string;
+            /** To Practice */
+            to_practice: components["schemas"]["PracticeTip"][];
+        };
+        /** ReportOut */
+        ReportOut: {
+            content?: components["schemas"]["ReportContent"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Model */
+            model?: string | null;
+            /** Source */
+            source?: ("llm" | "template" | "fixed") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed";
         };
         /** RepsIn */
         RepsIn: {
@@ -2194,6 +2253,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_report_api_v1_sessions__session_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_report_api_v1_sessions__session_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
                 };
             };
             /** @description Validation Error */

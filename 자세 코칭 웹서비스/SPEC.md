@@ -445,7 +445,7 @@ UI-PRMD의 Kinect 좌표와 MediaPipe의 월드 좌표에 공통으로 있는 �
 | `session_sets` | `session_id`, `exercise_id`, `exercise_version`, `target`, `calibration_json` |
 | `reps` | `set_id`, `seq`, `result`, `peak`, `duration_ms`, `quality`, `cues`, `features` |
 | `model_scores` | `rep_id`, `model_version`, `score`, `shadow` |
-| `reports` | `session_id`, `status`, `source`, `model`, `prompt_version`, `content` |
+| `reports` | `session_id`(세션당 하나), `status`, `source`(llm·template·fixed), `model`, `prompt_version`, `content`, `fallback_reason`(템플릿을 쓴 이유, 회원에게 보이지 않음) |
 | `audit_events` | `org_id`, `actor_id`, `action`, `target_type`, `target_id`, `ip_hash`, `at` |
 
 - 모든 업무 테이블에 `org_id`를 두고 행 수준 보안을 적용한다. 애플리케이션 계정에는 이를 우회하는 권한을 주지 않는다.

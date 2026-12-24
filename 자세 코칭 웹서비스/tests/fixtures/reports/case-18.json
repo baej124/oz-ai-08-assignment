@@ -1,0 +1,11 @@
+{
+  "id": "18",
+  "description": "반복 기록 없음",
+  "facts": {
+    "status": "중지",
+    "stop_reason": "다른 일로 멈춤",
+    "total_counted": 0,
+    "exercise_count": 0,
+    "exercises": []
+  }
+}

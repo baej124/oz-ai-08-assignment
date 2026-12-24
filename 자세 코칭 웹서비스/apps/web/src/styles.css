@@ -762,3 +762,21 @@ textarea[aria-invalid="true"] {
 .coach-note p {
   margin: 0;
 }
+
+/* 운동 리포트 */
+.report {
+  margin-top: 32px;
+  padding: 16px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.report h2 {
+  margin-top: 0;
+}
+
+.report-headline {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 30px;
+}

@@ -1,0 +1,43 @@
+{
+  "id": "24",
+  "description": "제자리 런지 안내 횟수가 같음",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 8,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "split_lunge",
+        "name": "제자리 런지",
+        "sets": 1,
+        "target_reps_per_set": [
+          8
+        ],
+        "counted": 8,
+        "reached_target_range": 5,
+        "partial": 3,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "depth_short",
+            "text": "가능하면 조금만 더 내려가 볼게요",
+            "count": 3
+          },
+          {
+            "id": "too_fast",
+            "text": "조금 더 천천히 해 볼게요",
+            "count": 3
+          },
+          {
+            "id": "trunk_upright",
+            "text": "상체를 곧게 세워 주세요",
+            "count": 3
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

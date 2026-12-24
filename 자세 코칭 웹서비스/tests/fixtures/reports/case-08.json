@@ -1,0 +1,33 @@
+{
+  "id": "08",
+  "description": "옆 런지 무릎 방향 안내, 비교할 수 없음",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 16,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "side_lunge",
+        "name": "옆 런지",
+        "sets": 2,
+        "target_reps_per_set": [
+          8
+        ],
+        "counted": 16,
+        "reached_target_range": 15,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "knee_direction",
+            "text": "무릎을 발끝 쪽으로 보내 주세요",
+            "count": 3
+          }
+        ],
+        "trend": "비교할 수 없음"
+      }
+    ]
+  }
+}

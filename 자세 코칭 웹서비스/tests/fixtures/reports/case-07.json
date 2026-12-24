@@ -1,0 +1,38 @@
+{
+  "id": "07",
+  "description": "다리 앞으로 들기 무릎 펴기·상체 안내",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 16,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "leg_raise",
+        "name": "다리 앞으로 들기",
+        "sets": 2,
+        "target_reps_per_set": [
+          8
+        ],
+        "counted": 16,
+        "reached_target_range": 12,
+        "partial": 4,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "knee_straight",
+            "text": "무릎을 펴서 들어 볼게요",
+            "count": 4
+          },
+          {
+            "id": "trunk_upright",
+            "text": "상체를 곧게 세워 주세요",
+            "count": 2
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

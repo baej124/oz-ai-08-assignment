@@ -1,0 +1,54 @@
+{
+  "id": "11",
+  "description": "두 가지 운동: 스쿼트 + 앉았다 일어서기",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 20,
+    "exercise_count": 2,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 10,
+        "reached_target_range": 9,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "trunk_lean",
+            "text": "가슴을 조금 더 들어 주세요",
+            "count": 2
+          }
+        ],
+        "trend": "지난번과 비슷함"
+      },
+      {
+        "exercise_id": "sit_to_stand",
+        "name": "앉았다 일어서기",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 10,
+        "reached_target_range": 10,
+        "partial": 0,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "too_fast",
+            "text": "조금 더 천천히 해 볼게요",
+            "count": 1
+          }
+        ],
+        "trend": "지난번보다 늘었음"
+      }
+    ]
+  }
+}

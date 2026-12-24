@@ -1,0 +1,27 @@
+{
+  "id": "20",
+  "description": "측정 품질 보통",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 9,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 9,
+        "reached_target_range": 9,
+        "partial": 0,
+        "unmeasured": 1,
+        "quality": "보통",
+        "cues": [],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

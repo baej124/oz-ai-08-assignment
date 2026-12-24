@@ -12,6 +12,7 @@ import {
   type MemberRow,
   type Program,
   type ProgramPage,
+  type ReportOut,
   type SessionDetail,
   type SettingsOut,
   type TrendsOut,
@@ -24,6 +25,7 @@ export const qk = {
   program: ["me", "program"] as const,
   consents: ["me", "consents"] as const,
   session: (id: string) => ["session", id] as const,
+  report: (id: string) => ["session", id, "report"] as const,
   trends: (exercise: string | null) => ["me", "trends", exercise] as const,
   coachMembers: ["coach", "members"] as const,
   coachMember: (id: string) => ["coach", "members", id] as const,
@@ -117,4 +119,23 @@ export function useAuditEvents() {
 
 export function useSettings() {
   return useQuery({ queryKey: qk.settings, queryFn: () => api<SettingsOut>("/admin/settings") });
+}
+
+const REPORT_POLL_MS = 2000;
+
+/** 운동 리포트: 없으면 만들기를 요청하고, 작성 중이면 2초마다 다시 읽는다. enabled=false면 요청하지 않는다. */
+export function useReport(sessionId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: qk.report(sessionId),
+    enabled,
+    queryFn: async (): Promise<ReportOut> => {
+      try {
+        return await api<ReportOut>(`/sessions/${sessionId}/report`);
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return api<ReportOut>(`/sessions/${sessionId}/report`, { method: "POST" });
+        throw e;
+      }
+    },
+    refetchInterval: (q) => (q.state.data && (q.state.data.status === "queued" || q.state.data.status === "running") ? REPORT_POLL_MS : false),
+  });
 }

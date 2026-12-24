@@ -1,0 +1,48 @@
+{
+  "id": "28",
+  "description": "스쿼트 + 제자리 런지, 한쪽만 측정 못 함",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 16,
+    "exercise_count": 2,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 10,
+        "reached_target_range": 10,
+        "partial": 0,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [],
+        "trend": "지난번보다 늘었음"
+      },
+      {
+        "exercise_id": "split_lunge",
+        "name": "제자리 런지",
+        "sets": 1,
+        "target_reps_per_set": [
+          8
+        ],
+        "counted": 6,
+        "reached_target_range": 5,
+        "partial": 1,
+        "unmeasured": 2,
+        "quality": "낮음",
+        "cues": [
+          {
+            "id": "too_fast",
+            "text": "조금 더 천천히 해 볼게요",
+            "count": 2
+          }
+        ],
+        "trend": "지난번과 비슷함"
+      }
+    ]
+  }
+}

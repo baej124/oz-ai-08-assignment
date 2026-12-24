@@ -30,6 +30,7 @@ export type AuditEventOut = Schemas["AuditEventOut"];
 export type AuditPage = Schemas["AuditPage"];
 export type SettingsOut = Schemas["SettingsOut"];
 export type Role = UserOut["role"];
+export type ReportOut = Schemas["ReportOut"];
 
 export const API_BASE = "/api/v1";
 const CSRF_COOKIE = "lbc_csrf";

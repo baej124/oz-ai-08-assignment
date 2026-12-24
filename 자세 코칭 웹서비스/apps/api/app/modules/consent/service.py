@@ -4,6 +4,7 @@
 선택 동의(외부 LLM 전송, 서비스 개선)를 거부해도 핵심 기능은 그대로 쓴다.
 """
 
+import uuid
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -34,6 +35,16 @@ async def _active(db: AsyncSession, p: Principal) -> list[Consent]:
         select(Consent).where(Consent.user_id == p.user_id, Consent.revoked_at.is_(None))
     )
     return list(rows.all())
+
+
+async def has_active(db: AsyncSession, user_id: uuid.UUID, type_: ConsentType) -> bool:
+    """지금 유효한 동의가 있는지(리포트 작업자가 외부 전송 전에 다시 확인한다)."""
+    found = await db.scalar(
+        select(Consent.id).where(
+            Consent.user_id == user_id, Consent.type == type_, Consent.revoked_at.is_(None)
+        )
+    )
+    return found is not None
 
 
 def _item(c: Consent) -> dict[str, Any]:

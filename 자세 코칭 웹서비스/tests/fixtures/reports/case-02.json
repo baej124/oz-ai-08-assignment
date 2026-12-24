@@ -1,0 +1,38 @@
+{
+  "id": "02",
+  "description": "스쿼트, 상체 기울기 안내 6번, 범위 늘어남",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 20,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 2,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 20,
+        "reached_target_range": 17,
+        "partial": 3,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "trunk_lean",
+            "text": "가슴을 조금 더 들어 주세요",
+            "count": 6
+          },
+          {
+            "id": "depth_short",
+            "text": "가능하면 조금만 더 내려가 볼게요",
+            "count": 2
+          }
+        ],
+        "trend": "지난번보다 늘었음"
+      }
+    ]
+  }
+}

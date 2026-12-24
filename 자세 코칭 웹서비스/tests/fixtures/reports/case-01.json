@@ -1,0 +1,27 @@
+{
+  "id": "01",
+  "description": "스쿼트 2세트 모두 목표 범위, 안내 없음, 첫 기록",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 20,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 2,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 20,
+        "reached_target_range": 20,
+        "partial": 0,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

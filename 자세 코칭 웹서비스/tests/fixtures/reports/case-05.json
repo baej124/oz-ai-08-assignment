@@ -1,0 +1,33 @@
+{
+  "id": "05",
+  "description": "스쿼트 3세트 12회, 빠름 안내, 비슷함",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 36,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 3,
+        "target_reps_per_set": [
+          12
+        ],
+        "counted": 36,
+        "reached_target_range": 35,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "too_fast",
+            "text": "조금 더 천천히 해 볼게요",
+            "count": 3
+          }
+        ],
+        "trend": "지난번과 비슷함"
+      }
+    ]
+  }
+}

@@ -29,6 +29,8 @@ RUN uv sync --frozen --no-dev --group test --package lower-body-coach-api --no-i
 COPY exercises exercises
 # 자세 분류 모델 묶음(섀도 모드, SPEC 8.1). 학습 코드와 데이터는 넣지 않는다.
 COPY models/pose-classifier models/pose-classifier
+# 리포트 평가 사례(만든 측정값 30개). 서버 시험과 평가 스크립트가 읽는다(SPEC 12장).
+COPY tests/fixtures/reports tests/fixtures/reports
 COPY apps/api apps/api
 RUN uv sync --frozen --no-dev --group test --package lower-body-coach-api --no-editable
 

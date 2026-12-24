@@ -1,0 +1,33 @@
+{
+  "id": "16",
+  "description": "통증으로 중지(스쿼트)",
+  "facts": {
+    "status": "중지",
+    "stop_reason": "아파서 멈춤",
+    "total_counted": 4,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 4,
+        "reached_target_range": 3,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "trunk_lean",
+            "text": "가슴을 조금 더 들어 주세요",
+            "count": 1
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

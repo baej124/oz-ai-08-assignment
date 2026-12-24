@@ -81,6 +81,14 @@ npx --prefix apps/web playwright test coach admin
 
 코치·관리자 화면(P6): 코치는 `/coach`(담당 회원·확인 필요) → 회원 상세 → 운동 구성 편집(판마다 이력, 회원에게 보이는 메모), 관리자는 `/admin/users`(초대·역할·비활성화·담당 배정), `/admin/audit`(감사 기록), `/admin/settings`(외부 LLM 사용, 보관 기간, 운동 정의 검토 여부). 코치 시험은 시연 회원 `member1.a`의 운동 구성을 바꿨다가 끝에 오늘이 아닌 요일로 되돌리고, 관리자 시험은 매번 새 시험 계정(`e2e-*@demo.invalid`)을 만들어 비활성 상태로 남긴다. 기준(한국 시간, 확인 필요, 수행률, 메모의 금지 표현)은 [ADR 0006](docs/adr/0006-coach-admin.md).
 
+## 운동 리포트 (P7)
+
+결과 화면 아래에 이번 운동의 측정값만 근거로 한 요약이 나온다. **기본값은 외부 전송 꺼짐**이라 정해진 문장(템플릿)으로 바로 나오고, 통증으로 멈춘 운동은 늘 같은 상담 안내를 보여 준다. LLM은 `.env`의 `LBC_LLM_MODE`(off·external·local), `LBC_LLM_BASE_URL`, `LBC_LLM_MODEL`, `LBC_LLM_API_KEY`로 켠다(OpenAI 호환 `/chat/completions`). 외부 API는 관리자가 기관 설정에서 허용하고 회원이 외부 LLM 전송에 동의해야 쓰며, 작업자(arq)가 비동기로 부른다. LLM 출력은 형식·숫자·금지 표현·운동량 권유·근거를 확인하고, 걸리면 한 번 더, 그래도 안 되면 템플릿을 쓴다. 결정 사항은 [ADR 0007](docs/adr/0007-reports.md).
+
+```powershell
+python scripts/eval_reports.py               # 평가 사례 30개(tests/fixtures/reports) 통과율 표. LLM 설정이 없으면 템플릿만 확인
+```
+
 ## 자세 분류 모델 (P5, 섀도 모드)
 
 반복 1회가 기준 동작과 비슷한지를 확률로 내는 모델이다. **결과는 서버에 저장하고 회원에게 보여주지 않는다**(SPEC 8.1). 코치 회원 상세의 접힌 "시험 중인 기능" 구역에만 세션별 요약이 나온다(DESIGN 7.6). 숫자와 한계는 [모델 카드](models/pose-classifier/v1/MODEL_CARD.md), 결정 사항은 [ADR 0005](docs/adr/0005-pose-classifier.md).

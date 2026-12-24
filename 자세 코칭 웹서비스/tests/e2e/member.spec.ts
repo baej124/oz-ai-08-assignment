@@ -59,6 +59,11 @@ async function readResult(page: Page) {
   await expect(page.getByText("목표 범위까지 간 반복은 10회예요")).toBeVisible();
   await expect(page.getByRole("button", { name: /번째 반복: 목표 범위까지 감/ })).toHaveCount(10);
   await expect(page.getByText("측정 품질 좋음.")).toBeVisible();
+  // 운동 리포트: 외부 전송을 끈 기본 상태에서는 템플릿으로 바로 나온다(SPEC 12장).
+  const report = page.getByRole("region", { name: "운동 리포트" });
+  await expect(report.getByText("스쿼트 10회를 마쳤어요")).toBeVisible({ timeout: 15_000 });
+  await expect(report.getByText("스쿼트: 목표 범위까지 간 반복이 10회예요.")).toBeVisible();
+  await expect(report.getByText(/^작성: 정해진 문장/)).toBeVisible();
 }
 
 test("member: 로그인부터 스쿼트 10회 결과 저장까지", async ({ page }) => {

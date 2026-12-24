@@ -1,0 +1,33 @@
+{
+  "id": "25",
+  "description": "옆 런지 품질 낮음, 골반 안내",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 6,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "side_lunge",
+        "name": "옆 런지",
+        "sets": 1,
+        "target_reps_per_set": [
+          8
+        ],
+        "counted": 6,
+        "reached_target_range": 4,
+        "partial": 2,
+        "unmeasured": 2,
+        "quality": "낮음",
+        "cues": [
+          {
+            "id": "pelvis_tilt",
+            "text": "골반을 수평으로 맞춰 주세요",
+            "count": 4
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "10",
+  "description": "제자리 런지 깊이 안내, 늘어남",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 16,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "split_lunge",
+        "name": "제자리 런지",
+        "sets": 2,
+        "target_reps_per_set": [
+          8
+        ],
+        "counted": 16,
+        "reached_target_range": 13,
+        "partial": 3,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "depth_short",
+            "text": "가능하면 조금만 더 내려가 볼게요",
+            "count": 3
+          }
+        ],
+        "trend": "지난번보다 늘었음"
+      }
+    ]
+  }
+}

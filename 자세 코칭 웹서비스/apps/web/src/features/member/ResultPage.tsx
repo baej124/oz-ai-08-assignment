@@ -9,6 +9,7 @@ import { EXERCISES } from "../../exercises";
 import { Empty, ErrorState, Loading, MedicalNotice } from "../../ui/ui";
 import { COUNSEL_TEXT } from "./CheckPage";
 import { PENDING_TEXT } from "./MemberLayout";
+import { ReportSection } from "./ReportSection";
 import { cueLine, formatPeak, headline, qualityLine, reachLine, STOP_TEXT, summarize, type ExerciseSummary, type RepResult } from "./summary";
 
 const POLL_MS = 3000;
@@ -174,6 +175,8 @@ export function ResultPage({ me }: { me: Me }) {
       ) : (
         summaries.map((s) => <ExerciseResult key={s.exerciseId} s={s} />)
       )}
+      {/* 기록을 모두 보내고 세션이 끝난 뒤에만 리포트를 요청한다 */}
+      <ReportSection sessionId={d.id} enabled={!pending && d.status !== "in_progress"} />
       <p className="actions">
         <Link className="btn btn-primary" to="/">
           오늘 화면으로

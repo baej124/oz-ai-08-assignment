@@ -1,0 +1,33 @@
+{
+  "id": "29",
+  "description": "앉았다 일어서기 3세트 5회, 상체 안내 매번",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 15,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "sit_to_stand",
+        "name": "앉았다 일어서기",
+        "sets": 3,
+        "target_reps_per_set": [
+          5
+        ],
+        "counted": 15,
+        "reached_target_range": 15,
+        "partial": 0,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "trunk_lean",
+            "text": "가슴을 펴고 일어나 볼게요",
+            "count": 15
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

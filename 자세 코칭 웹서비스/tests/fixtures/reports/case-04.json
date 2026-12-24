@@ -1,0 +1,27 @@
+{
+  "id": "04",
+  "description": "스쿼트 측정 못 한 반복 4회, 품질 낮음",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 6,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 6,
+        "reached_target_range": 5,
+        "partial": 1,
+        "unmeasured": 4,
+        "quality": "낮음",
+        "cues": [],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

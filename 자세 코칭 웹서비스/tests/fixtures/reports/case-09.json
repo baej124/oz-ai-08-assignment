@@ -1,0 +1,38 @@
+{
+  "id": "09",
+  "description": "앉았다 일어서기 빠름 안내 5번",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 20,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "sit_to_stand",
+        "name": "앉았다 일어서기",
+        "sets": 2,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 20,
+        "reached_target_range": 18,
+        "partial": 2,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "too_fast",
+            "text": "조금 더 천천히 해 볼게요",
+            "count": 5
+          },
+          {
+            "id": "stand_short",
+            "text": "끝까지 일어서 볼게요",
+            "count": 2
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

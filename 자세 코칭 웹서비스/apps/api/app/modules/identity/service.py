@@ -395,6 +395,12 @@ async def org_settings(db: AsyncSession, p: Principal) -> dict[str, Any]:
     }
 
 
+async def external_llm_enabled(db: AsyncSession, org_id: uuid.UUID) -> bool:
+    """기관이 외부 LLM 전송을 허용했는지(SPEC 12장, 기본값 꺼짐)."""
+    org = await db.get(Organization, org_id)
+    return bool(org and org.external_llm_enabled)
+
+
 async def update_org_settings(
     db: AsyncSession,
     p: Principal,

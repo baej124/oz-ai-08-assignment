@@ -9,6 +9,11 @@ x-app-env: &app-env
   LBC_DATABASE_URL: postgresql+psycopg://lbc_app:${LBC_APP_DB_PASSWORD:?.env를 만드세요}@postgres:5432/${POSTGRES_DB:?.env를 만드세요}
   LBC_REDIS_URL: redis://redis:6379/0
   LBC_SECRET_KEY: ${LBC_SECRET_KEY:?.env를 만드세요}
+  # 운동 리포트 LLM(SPEC 12장). 기본값은 꺼짐(템플릿만). 키는 .env에만 둔다.
+  LBC_LLM_MODE: ${LBC_LLM_MODE:-off}
+  LBC_LLM_BASE_URL: ${LBC_LLM_BASE_URL:-}
+  LBC_LLM_MODEL: ${LBC_LLM_MODEL:-}
+  LBC_LLM_API_KEY: ${LBC_LLM_API_KEY:-}
 
 # 소유자 계정 주소는 마이그레이션·시연 데이터·시험에만 쓴다(R1은 api 컨테이너에도 둔다. ADR 0003).
 x-owner-env: &owner-env

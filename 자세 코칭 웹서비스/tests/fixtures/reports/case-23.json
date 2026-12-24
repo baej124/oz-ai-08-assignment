@@ -1,0 +1,27 @@
+{
+  "id": "23",
+  "description": "스쿼트 모두 측정 못 함",
+  "facts": {
+    "status": "중지",
+    "stop_reason": "다른 일로 멈춤",
+    "total_counted": 0,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          10
+        ],
+        "counted": 0,
+        "reached_target_range": 0,
+        "partial": 0,
+        "unmeasured": 10,
+        "quality": "낮음",
+        "cues": [],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

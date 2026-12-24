@@ -1,0 +1,138 @@
+{
+  "id": "13",
+  "description": "여섯 가지 운동 1세트씩",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 30,
+    "exercise_count": 6,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 1,
+        "target_reps_per_set": [
+          5
+        ],
+        "counted": 5,
+        "reached_target_range": 4,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "depth_short",
+            "text": "가능하면 조금만 더 내려가 볼게요",
+            "count": 1
+          }
+        ],
+        "trend": "첫 기록"
+      },
+      {
+        "exercise_id": "knee_raise",
+        "name": "무릎 높이 들기",
+        "sets": 1,
+        "target_reps_per_set": [
+          5
+        ],
+        "counted": 5,
+        "reached_target_range": 4,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "height_short",
+            "text": "무릎을 조금만 더 올려 볼게요",
+            "count": 1
+          }
+        ],
+        "trend": "첫 기록"
+      },
+      {
+        "exercise_id": "leg_raise",
+        "name": "다리 앞으로 들기",
+        "sets": 1,
+        "target_reps_per_set": [
+          5
+        ],
+        "counted": 5,
+        "reached_target_range": 4,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "knee_straight",
+            "text": "무릎을 펴서 들어 볼게요",
+            "count": 1
+          }
+        ],
+        "trend": "첫 기록"
+      },
+      {
+        "exercise_id": "side_lunge",
+        "name": "옆 런지",
+        "sets": 1,
+        "target_reps_per_set": [
+          5
+        ],
+        "counted": 5,
+        "reached_target_range": 4,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "shift_short",
+            "text": "옆으로 조금 더 가 볼게요",
+            "count": 1
+          }
+        ],
+        "trend": "첫 기록"
+      },
+      {
+        "exercise_id": "sit_to_stand",
+        "name": "앉았다 일어서기",
+        "sets": 1,
+        "target_reps_per_set": [
+          5
+        ],
+        "counted": 5,
+        "reached_target_range": 4,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "stand_short",
+            "text": "끝까지 일어서 볼게요",
+            "count": 1
+          }
+        ],
+        "trend": "첫 기록"
+      },
+      {
+        "exercise_id": "split_lunge",
+        "name": "제자리 런지",
+        "sets": 1,
+        "target_reps_per_set": [
+          5
+        ],
+        "counted": 5,
+        "reached_target_range": 4,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "trunk_upright",
+            "text": "상체를 곧게 세워 주세요",
+            "count": 1
+          }
+        ],
+        "trend": "첫 기록"
+      }
+    ]
+  }
+}

@@ -891,6 +891,37 @@
         "title": "OrgOut",
         "type": "object"
       },
+      "PracticeTip": {
+        "additionalProperties": false,
+        "properties": {
+          "based_on": {
+            "description": "근거가 된 안내 id",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Based On",
+            "type": "string"
+          },
+          "exercise_id": {
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "tip": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Tip",
+            "type": "string"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "tip",
+          "based_on"
+        ],
+        "title": "PracticeTip",
+        "type": "object"
+      },
       "ProgramIn": {
         "additionalProperties": false,
         "properties": {
@@ -1279,6 +1310,109 @@
           "cues"
         ],
         "title": "RepOut",
+        "type": "object"
+      },
+      "ReportContent": {
+        "additionalProperties": false,
+        "properties": {
+          "did_well": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Did Well",
+            "type": "array"
+          },
+          "headline": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Headline",
+            "type": "string"
+          },
+          "measurement_note": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Measurement Note",
+            "type": "string"
+          },
+          "to_practice": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeTip"
+            },
+            "maxItems": 3,
+            "title": "To Practice",
+            "type": "array"
+          }
+        },
+        "required": [
+          "headline",
+          "did_well",
+          "to_practice",
+          "measurement_note"
+        ],
+        "title": "ReportContent",
+        "type": "object"
+      },
+      "ReportOut": {
+        "properties": {
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportContent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "llm",
+                  "template",
+                  "fixed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "done",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "created_at"
+        ],
+        "title": "ReportOut",
         "type": "object"
       },
       "RepsIn": {
@@ -3405,6 +3539,90 @@
         "summary": "Complete Session",
         "tags": [
           "sessions"
+        ]
+      }
+    },
+    "/api/v1/sessions/{session_id}/report": {
+      "get": {
+        "operationId": "read_report_api_v1_sessions__session_id__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Report",
+        "tags": [
+          "reports"
+        ]
+      },
+      "post": {
+        "operationId": "create_report_api_v1_sessions__session_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Report",
+        "tags": [
+          "reports"
         ]
       }
     },

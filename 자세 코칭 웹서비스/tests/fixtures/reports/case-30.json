@@ -1,0 +1,34 @@
+{
+  "id": "30",
+  "description": "스쿼트 세트마다 목표가 다름(10, 8)",
+  "facts": {
+    "status": "마침",
+    "stop_reason": null,
+    "total_counted": 18,
+    "exercise_count": 1,
+    "exercises": [
+      {
+        "exercise_id": "squat",
+        "name": "스쿼트",
+        "sets": 2,
+        "target_reps_per_set": [
+          8,
+          10
+        ],
+        "counted": 18,
+        "reached_target_range": 17,
+        "partial": 1,
+        "unmeasured": 0,
+        "quality": "좋음",
+        "cues": [
+          {
+            "id": "depth_short",
+            "text": "가능하면 조금만 더 내려가 볼게요",
+            "count": 1
+          }
+        ],
+        "trend": "지난번과 비슷함"
+      }
+    ]
+  }
+}
