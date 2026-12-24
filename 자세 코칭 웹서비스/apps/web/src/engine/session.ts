@@ -56,6 +56,8 @@ export interface FrameOutput {
   target: number | null;
   /** 이 프레임에서 보이지 않는 필수 관절 */
   missing: Joint[];
+  /** 횟수 신호를 잰 쪽(목표 호를 그릴 관절). 모르면 null */
+  side: Side | null;
   events: SessionEvent[];
 }
 
@@ -174,7 +176,15 @@ class Session implements ExerciseSession {
     const cue = this.queue.poll(t);
     if (cue) events.push({ type: "cue", id: cue.id, text: cue.text, priority: cue.priority, tMs: t });
 
-    return { phase: this._phase, state: this.counter?.state ?? "ready", d, target: this._target, missing: m.missing, events };
+    return {
+      phase: this._phase,
+      state: this.counter?.state ?? "ready",
+      d,
+      target: this._target,
+      missing: m.missing,
+      side: m.side,
+      events,
+    };
   }
 
   finish(tMs: number): SessionEvent[] {

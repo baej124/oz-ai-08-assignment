@@ -1,0 +1,83 @@
+/* 개발용 측정 화면. 회원 화면 규칙(32 px 등)은 운동 화면에만 적용한다. */
+.dev-setup {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 16px;
+}
+
+.dev-setup label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dev-setup fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+
+.dev-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.dev-actions button {
+  min-height: 44px;
+  padding: 8px 20px;
+  font-size: 16px;
+}
+
+.dev-note {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.dev-panel {
+  position: absolute;
+  top: 72px;
+  right: 16px;
+  width: 340px;
+  max-height: calc(100vh - 200px);
+  overflow: auto;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+  font: 12px/1.4 ui-monospace, Consolas, monospace;
+}
+
+.dev-panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 6px 0;
+}
+
+.dev-panel dt {
+  color: var(--stage-muted);
+}
+
+.dev-panel dd {
+  margin: 0;
+}
+
+.dev-spark {
+  width: 320px;
+  height: 90px;
+  background: rgb(255 255 255 / 8%);
+}
+
+.dev-log {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font: 11px/1.35 ui-monospace, Consolas, monospace;
+  word-break: break-all;
+}

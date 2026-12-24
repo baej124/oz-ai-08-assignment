@@ -321,7 +321,7 @@ npm --prefix apps/web audit --audit-level=high
 |---|---|---|---|---|
 | P0 | 완료 | 3047a08 | compose 5개 healthy(Redis 중지 시 ready 503 확인), ruff·mypy 통과, pytest 31개, ESLint, Vitest 1개, 금지 표현 0건, gitleaks 누출 없음(가짜 토큰은 잡음), actionlint 통과 | GitHub Actions는 아직 원격에서 돌려보지 않음(푸시 전). Redis 8 라이선스(RSAL/SSPL/AGPL) R2 전 검토. 이미지 태그는 고정했지만 digest는 아님. `side_lunge`의 비율 임계값을 스키마에 어떻게 넣을지는 P1에서 정함 |
 | P1 | 완료 | 694c778 | 엔진 시험 130개 통과, 분기 커버리지 92.75%(기준 90%). 필수 시험 7종 통과. 합성 신호 300세트 총횟수 정확: 좋음 100.0% / 보통 99.7% / 나쁨 99.0% | 합성 생성기가 SPEC 3.2와 달라 더 쉬움(필터를 빼도 보통 92.3%) → 실제 영상 실측 필요. 옆 런지 `*_ratio` 키와 비율 임계값, 무릎 방향 지표는 개발용 초기값(ADR 0001). 실제 MediaPipe 좌표로는 아직 시험 안 함(P2) |
-| P2 | 대기 | | | |
+| P2 | 구현 완료 · 사용자 확인 대기 | (이 커밋) | 웹 시험 197개 통과(엔진 분기 커버리지 92.56%), lint·typecheck·build 통과, 배포 빌드에 개발용 코드 0건. Edge 헤드리스 + 가짜 카메라(사람 없음) 연기 시험: 모델 로드(GPU), full 19.7 fps · lite 19.6 fps(가짜 카메라가 20 fps로 보냄), 추론 p95 8~9 ms, 지연 p95 18~20 ms, 준비 확인 "화면 안으로 들어와 주세요", Esc 중지 동작. 네트워크: 같은 출처 GET(Worker·WASM·모델)만, MediaPipe 사용 통계 POST는 막힘 확인(ADR 0002). pytest 48개, ruff·mypy 통과, 금지 표현 0건, gitleaks 누출 없음, compose 5개 healthy | 완료 조건(기준 노트북 20 fps 이상, 20회 중 오차 1회 이하)은 사용자가 실제 카메라로 확인해야 함. 준비 확인 수치(밝기 50, 어깨 비율 0.45/0.55)는 개발용 초기값. 배포 빌드의 Worker·CSP 확인은 P4. WASM 복사에 쓰지 않는 파일(mask_tracker, 비모듈 로더 약 50 MB) 포함 |
 | P3 | 대기 | | | |
 | P4 | 대기 | | | |
 | P5 | 대기 | | | |

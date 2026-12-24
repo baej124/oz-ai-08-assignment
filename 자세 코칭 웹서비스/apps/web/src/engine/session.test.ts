@@ -178,7 +178,7 @@ describe("세션: 스쿼트 전체 흐름", () => {
   it("프레임 출력: 진행 상태, 현재 이동량, 가려진 부위", () => {
     const s = createExerciseSession(loadDefinition("squat"));
     const out = s.push(side(0, 10, { hidden: ["ankle"] }));
-    expect(out).toMatchObject({ phase: "ready_hold", state: "ready", d: null, target: null, missing: ["ankle"] });
+    expect(out).toMatchObject({ phase: "ready_hold", state: "ready", d: null, target: null, missing: ["ankle"], side: "left" });
   });
 
   it("세트를 끝내면 진행 중인 반복을 측정 못 함으로 정리하고 억제된 안내를 알려준다", () => {
