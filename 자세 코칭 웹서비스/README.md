@@ -1,0 +1,59 @@
+# 하체 운동 코치 (lower-body-coach)
+
+웹캠 하나로 하체 운동의 자세와 횟수를 재고 음성으로 안내하는 기관용 건강관리 웹서비스의 R1(과제 제출용)이다. 무엇을 만드는지는 [SPEC.md](SPEC.md), 화면 규칙은 [DESIGN.md](DESIGN.md), 개발 순서와 진행 기록은 [PLAN.md](PLAN.md)에 있다.
+
+> **개발 중이다.** 가상 계정으로 시연하기 위한 단계이며 실제 회원의 개인정보를 받지 않는다. 이 서비스는 의료기기가 아니며 질병을 판단할 수 없다.
+>
+> 측정 결과, 한계, 출처는 P8에서 이 문서에 정리한다.
+
+## 실행 (Windows PowerShell)
+
+필요한 것: Docker Desktop
+
+```powershell
+Copy-Item .env.example .env      # 비밀번호를 바꿔도 된다
+docker compose up --build -d
+docker compose ps                # 서비스 5개가 healthy인지 확인
+```
+
+화면: <http://127.0.0.1:8088> · 상태: <http://127.0.0.1:8088/api/v1/health/ready>
+
+## 개발 (Windows PowerShell)
+
+필요한 것: Python 3.13, [uv](https://docs.astral.sh/uv/), Node.js 26
+
+```powershell
+uv sync                          # .venv와 개발 도구 설치
+.venv\Scripts\Activate.ps1
+npm --prefix apps/web ci
+
+ruff check .; ruff format --check .
+mypy apps/api
+pytest
+python scripts/check_terms.py    # 금지 표현 검사 (SPEC 2장, DESIGN 9장)
+npm --prefix apps/web run lint
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run test
+```
+
+비밀 정보 검사 (Docker로 실행):
+
+```powershell
+docker run --rm -v "${PWD}:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --config /repo/.gitleaks.toml --redact
+```
+
+개발 서버: `docker compose -f compose.yaml -f compose.dev.yaml up --build -d`로 서버를 띄운 뒤 `npm --prefix apps/web run dev` (http://127.0.0.1:5173, `/api`는 8000번으로 전달)
+
+## 구조
+
+```text
+exercises/   운동 정의 YAML과 JSON Schema
+apps/web/    React 화면. src/engine은 순수 함수만(React 의존 금지)
+apps/api/    FastAPI 서버(app/)와 arq 작업자(app/workers)
+scripts/     금지 표현 검사
+ml/ models/  자세 분류 모델 (P5)
+docs/        결정 기록, 운영 안내, 위협 모델, 개인정보 흐름 (P8)
+tests/       계약 시험, E2E, 고정 데이터
+```
+
+제3자 구성 요소와 라이선스: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

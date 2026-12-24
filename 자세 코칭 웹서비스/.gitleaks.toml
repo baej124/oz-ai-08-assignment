@@ -1,0 +1,15 @@
+# 저장소 비밀 정보 검사(SPEC 11.2). 기본 규칙을 그대로 쓰고, 설치된 의존성과 내려받은 모델만 뺀다.
+title = "lower-body-coach"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "설치물과 생성물"
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)dist/''',
+  '''apps/web/public/mediapipe/''',
+  '''(^|/)\.(ruff|mypy|pytest)_cache/''',
+]

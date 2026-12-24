@@ -1,0 +1,19 @@
+# 개발용 덧붙임: docker compose -f compose.yaml -f compose.dev.yaml up --build
+# 서버 코드를 바꾸면 api가 다시 시작되고, DB와 Redis를 localhost에서 볼 수 있다.
+services:
+  api:
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/src/apps/api/app"]
+    environment:
+      PYTHONPATH: /src/apps/api
+    volumes:
+      - ./apps/api/app:/src/apps/api/app:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  postgres:
+    ports:
+      - "127.0.0.1:5433:5432"
+
+  redis:
+    ports:
+      - "127.0.0.1:6380:6379"

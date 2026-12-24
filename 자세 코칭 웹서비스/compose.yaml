@@ -1,0 +1,81 @@
+# 실행: Copy-Item .env.example .env  →  docker compose up --build -d
+# 화면: http://127.0.0.1:8088  (로컬 시연은 localhost에만 연다. SPEC 11.2)
+name: lower-body-coach
+
+x-api-env: &api-env
+  LBC_ENV: ${LBC_ENV:-dev}
+  LBC_LOG_LEVEL: ${LBC_LOG_LEVEL:-INFO}
+  LBC_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?.env를 만드세요}:${POSTGRES_PASSWORD:?.env를 만드세요}@postgres:5432/${POSTGRES_DB:?.env를 만드세요}
+  LBC_REDIS_URL: redis://redis:6379/0
+
+services:
+  web:
+    build: { context: ./apps/web }
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8088}:80"
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      # 화면 파일과 /api 프록시를 함께 확인한다.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null && wget -qO- http://127.0.0.1/api/v1/health/live >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ["arq", "app.workers.main.WorkerSettings"]
+    environment: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "arq", "app.workers.main.WorkerSettings", "--check"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:

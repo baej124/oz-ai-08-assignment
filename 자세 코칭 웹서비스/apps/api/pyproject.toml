@@ -1,0 +1,25 @@
+[project]
+name = "lower-body-coach-api"
+version = "0.1.0"
+description = "하체 운동 코치 API와 비동기 작업"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.120",
+    "uvicorn[standard]>=0.38",
+    "pydantic>=2.12",
+    "pydantic-settings>=2.11",
+    "sqlalchemy[asyncio]>=2.0.44",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.17",
+    "redis>=5.2,<6",  # arq가 redis<6을 요구한다.
+    "arq>=0.26",
+    "structlog>=25.4",
+    "pyyaml>=6.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

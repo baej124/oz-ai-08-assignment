@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=./exercise.schema.json
+# 임계값은 개발용 초기값이다. 운동 전문가 검토 전이므로 reviewed: false (SPEC 4장).
+id: squat
+version: 1
+name: 스쿼트
+view: side
+reviewed: false
+primary_signal: { metric: knee_flexion, side: nearest, direction: increase }
+rep: { start_deg: 15, hysteresis_deg: 8, min_duration_s: 0.8, max_duration_s: 10, full_tolerance_deg: 10 }
+quality: { min_visibility: 0.5, max_gap_s: 0.5, required: [shoulder, hip, knee, ankle] }
+rules:
+  - id: depth_short
+    when: "peak < target - 10"
+    priority: 2
+    cue: "가능하면 조금만 더 내려가 볼게요"
+  - id: trunk_lean
+    when: "trunk_forward_deg > baseline.trunk_forward_deg + 15"
+    hold_s: 0.3
+    priority: 1
+    cue: "가슴을 조금 더 들어 주세요"
+  - id: too_fast
+    when: "rep_duration_s < 1.5"
+    priority: 3
+    cue: "조금 더 천천히 해 볼게요"
+safety: { note: "무릎이나 허리가 아프면 바로 멈추세요" }

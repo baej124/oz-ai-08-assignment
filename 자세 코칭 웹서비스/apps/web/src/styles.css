@@ -1,0 +1,41 @@
+/* DESIGN.md 3장의 색 토큰. 글꼴(Wanted Sans)과 나머지 규칙은 P4에서 넣는다. */
+:root {
+  --paper: #ffffff;
+  --mat: #dde6e1;
+  --ink: #16302b;
+  --ink-muted: #4c635d;
+  --plum: #6b2f5c;
+  --field: #6f857e;
+  --rule: #b7c6c0;
+  --adjust: #8a4b00;
+  --stop: #a8201a;
+  --stage: #16302b;
+  --stage-text: #f2f7f5;
+  --stage-muted: #a9c0b8;
+  --stage-reach: #9be0c5;
+  --stage-adjust: #ffc266;
+  --stage-stop: #ff9c94;
+
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  background: var(--mat);
+  word-break: keep-all;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px;
+  background: var(--paper);
+  font-size: 17px;
+  line-height: 28px;
+}
+
+.notice {
+  color: var(--ink-muted);
+  font-size: 16px;
+}
