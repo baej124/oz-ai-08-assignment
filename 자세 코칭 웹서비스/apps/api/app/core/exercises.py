@@ -23,6 +23,7 @@ class ExerciseInfo:
     reviewed: bool
     cue_ids: frozenset[str]
     safety_note: str
+    aid: str | None = None
 
     @property
     def peak_max(self) -> float:
@@ -45,6 +46,7 @@ def _parse(raw: dict[str, object]) -> ExerciseInfo:
         reviewed=bool(raw.get("reviewed", False)),
         cue_ids=frozenset(str(r["id"]) for r in rules if isinstance(r, dict)),
         safety_note=str(safety.get("note", "")),
+        aid=str(safety["aid"]) if safety.get("aid") else None,
     )
 
 

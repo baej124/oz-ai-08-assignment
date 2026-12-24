@@ -1,0 +1,17 @@
+{
+  // playwright.config.ts 전용. 화면 코드는 apps/web/tsconfig*.json, 시험 파일은 tests/e2e/tsconfig.json을 쓴다.
+  // Node 패키지는 apps/web/node_modules에만 있으므로 경로를 알려 준다(Playwright도 이 paths를 따른다).
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "types": ["node"],
+    "typeRoots": ["apps/web/node_modules/@types"],
+    "paths": {
+      "@playwright/test": ["./apps/web/node_modules/@playwright/test"]
+    }
+  },
+  "files": ["playwright.config.ts"]
+}

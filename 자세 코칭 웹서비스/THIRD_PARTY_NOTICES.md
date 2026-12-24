@@ -23,6 +23,22 @@
 - 라이선스: Apache License 2.0 (패키지 `package.json`의 `license` 값)
 - WASM 파일을 이 패키지에서 복사해 `public/mediapipe/wasm`으로 제공한다.
 
+## Wanted Sans 1.0.3 (글꼴)
+
+- 라이선스: **SIL Open Font License 1.1** (Copyright 2024 The Wanted Sans Project Authors, <https://github.com/wanteddev/wanted-sans>)
+- npm 패키지 `wanted-sans`의 가변 글꼴(woff2, 한글 범위별 분할)을 빌드에 포함해 이 서비스가 직접 제공한다. 외부 글꼴 서버를 쓰지 않는다(DESIGN 4장).
+- 라이선스 전문을 `apps/web/public/licenses/WantedSans-OFL.txt`로 함께 배포한다(배포 주소 `/licenses/WantedSans-OFL.txt`). 글꼴 파일은 고치지 않았다.
+
+## 화면 라이브러리 (P4)
+
+| 패키지 | 버전 | 라이선스 | 용도 |
+|---|---|---|---|
+| `react-router` | 8.5.5 | MIT | 화면 경로 |
+| `@tanstack/react-query` | 5.108.9 | MIT | 서버 상태 캐시 |
+| `recharts` | 3.11.3 | MIT | 추이 차트 |
+| `react-is` | 19.3.1 | MIT | recharts가 요구하는 동반 의존성 |
+| `@playwright/test` (개발용) | 1.66.1 | Apache-2.0 | 화면 자동 시험. 배포 빌드에 들어가지 않는다 |
+
 ## 서버 컨테이너 기본 이미지
 
 | 이미지 | 용도 | 라이선스 |
@@ -36,6 +52,5 @@
 
 ## 앞으로 추가할 구성 요소
 
-- Wanted Sans 글꼴 (SIL OFL 1.1): P4에서 추가
 - UI-PRMD 데이터 (PDDL 1.0): P5에서 사용자가 받는다. 저장소에 커밋하지 않는다.
 - REHAB24-6 (CC BY-NC 4.0): **쓰지 않는다** (SPEC 3.3)

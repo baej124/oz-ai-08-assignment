@@ -13,6 +13,9 @@ htmlcov/
 node_modules/
 apps/web/dist/
 apps/web/coverage/
+apps/web/dist-e2e/
+apps/web/test-results/
+apps/web/playwright-report/
 *.tsbuildinfo
 
 # MediaPipe: scripts/fetch-mediapipe.mjs가 받아 해시를 확인한다

@@ -24,4 +24,4 @@ rules:
     when: "rep_duration_s < 1.5"
     priority: 3
     cue: "조금 더 천천히 해 볼게요"
-safety: { note: "의자가 밀리지 않는지 확인하고, 어지러우면 바로 멈추세요" }
+safety: { note: "의자가 밀리지 않는지 확인하고, 어지러우면 바로 멈추세요", aid: "고정된 의자" }

@@ -242,6 +242,11 @@
         "note": {
           "type": "string",
           "minLength": 1
+        },
+        "aid": {
+          "type": "string",
+          "minLength": 1,
+          "description": "필요한 보조물(SPEC 4장 표). 없으면 생략"
         }
       }
     }

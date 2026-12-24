@@ -59,6 +59,7 @@ export class WorkoutController {
   private calibration: { n: number; of: number } | null = null;
   private reps = { full: 0, partial: 0, unmeasured: 0 };
   private setDone = false;
+  private initialTarget: number | null = null;
 
   constructor(
     private readonly def: ExerciseDefinition,
@@ -174,6 +175,9 @@ export class WorkoutController {
           this.showCue(STAGE_TEXT.calibrate, e.tMs, "info");
         }
         break;
+      case "calibrated":
+        this.initialTarget = e.target;
+        break;
       case "calibration_rep":
         this.calibration = { n: e.n, of: e.of };
         this.voice.say("count", `${e.n}`);
@@ -200,6 +204,36 @@ export class WorkoutController {
       default:
         break;
     }
+  }
+
+  /** 다음 세트를 시작한다. 같은 운동이면 기준 측정과 목표를 그대로 쓴다. */
+  startNextSet(): void {
+    this.reps = { full: 0, partial: 0, unmeasured: 0 };
+    this.setDone = false;
+    this.cue = null;
+  }
+
+  /** 지금 목표(기준 측정 전에는 null) */
+  get target(): number | null {
+    return this.session?.target ?? null;
+  }
+
+  /** 기준 측정으로 정한 처음 목표 */
+  get calibratedTarget(): number | null {
+    return this.initialTarget;
+  }
+
+  /** 회원이 목표를 낮춘다(SPEC 7.4: 낮추기는 언제든, 올리기는 직접 고를 때만). */
+  lowerTarget(fraction = 0.9): number | null {
+    const t = this.session?.target;
+    if (!this.session || t == null) return null;
+    return this.session.setTarget(t * fraction, { confirmedIncrease: false });
+  }
+
+  /** 회원이 직접 골라 처음 목표로 되돌린다. 시스템이 스스로 올리지 않는다. */
+  restoreTarget(): number | null {
+    if (!this.session || this.initialTarget === null) return null;
+    return this.session.setTarget(this.initialTarget, { confirmedIncrease: true });
   }
 
   /** 세트를 끝낸다(중지 버튼 등). */

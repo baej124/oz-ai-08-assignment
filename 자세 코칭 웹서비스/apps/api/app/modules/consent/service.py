@@ -97,3 +97,11 @@ async def missing_required(db: AsyncSession, p: Principal) -> list[ConsentType]:
     versions: dict[str, str] = {k: v for k, v in DOCUMENT_VERSIONS.items()}
     have = {c.type for c in await _active(db, p) if c.document_version == versions.get(c.type)}
     return [t for t in REQUIRED if t not in have]
+
+
+async def history(db: AsyncSession, p: Principal) -> list[dict[str, Any]]:
+    """철회한 것까지 모든 동의 기록(내려받기용)."""
+    rows = await db.scalars(
+        select(Consent).where(Consent.user_id == p.user_id).order_by(Consent.granted_at)
+    )
+    return [{**_item(c), "revoked_at": c.revoked_at} for c in rows.all()]

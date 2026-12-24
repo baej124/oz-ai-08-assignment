@@ -70,7 +70,7 @@ const schema = z.strictObject({
       cue: z.string().min(1).max(30),
     }),
   ),
-  safety: z.strictObject({ note: z.string().min(1) }),
+  safety: z.strictObject({ note: z.string().min(1), aid: z.string().min(1).optional() }),
 });
 
 export interface RepSpec {
@@ -105,6 +105,8 @@ export interface ExerciseDefinition {
   quality: { minVisibility: number; maxGapS: number; required: Joint[] };
   rules: CompiledRule[];
   safetyNote: string;
+  /** 필요한 보조물(의자 등). 없으면 null */
+  aid: string | null;
 }
 
 type Raw = z.infer<typeof schema>;
@@ -181,5 +183,6 @@ export function parseExerciseDefinition(input: unknown): ExerciseDefinition {
     quality: { minVisibility: raw.quality.min_visibility, maxGapS: raw.quality.max_gap_s, required: [...raw.quality.required] },
     rules: compileRules(raw.id, raw),
     safetyNote: raw.safety.note,
+    aid: raw.safety.aid ?? null,
   };
 }

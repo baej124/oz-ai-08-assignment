@@ -150,3 +150,148 @@
     right: 16px;
   }
 }
+
+/* 운동 화면 위 보조 요소(P4): 운동 이름·연결 상태, 목표 조절, 카메라 다시 켜기, 휴식, 중지 이유 */
+.stage-top-left-extra {
+  position: absolute;
+  top: 80px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.stage-exercise,
+.stage-net {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgb(22 48 43 / 85%);
+  font-size: 32px;
+}
+
+.stage-net {
+  color: var(--stage-adjust);
+}
+
+.stage-target {
+  position: absolute;
+  top: 88px;
+  right: 16px;
+}
+
+.stage-small-btn {
+  min-height: 56px;
+  padding: 8px 24px;
+  border: 2px solid var(--stage-muted);
+  border-radius: 8px;
+  background: var(--stage);
+  color: var(--stage-text);
+  font: inherit;
+  font-size: 32px;
+  cursor: pointer;
+}
+
+.stage-small-btn:hover {
+  border-color: var(--stage-text);
+}
+
+.stage-small-btn:focus-visible,
+.stop-reason:focus-visible {
+  outline: 3px solid var(--stage-text);
+  outline-offset: 3px;
+}
+
+.stage-primary {
+  border-color: var(--stage-reach);
+  color: var(--stage-reach);
+  font-weight: 700;
+}
+
+.stage-restart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.stage-rest {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: var(--stage);
+  text-align: center;
+}
+
+.stage-rest h2 {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 700;
+}
+
+.stage-rest-time {
+  margin: 0;
+  font-size: clamp(120px, 22vh, 240px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stage-rest-next {
+  margin: 0;
+  color: var(--stage-muted);
+  font-size: 36px;
+}
+
+.stage-rest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.dialog.stage-dialog {
+  max-width: min(720px, calc(100vw - 32px));
+  border: 3px solid var(--stage-muted);
+  background: var(--stage);
+  color: var(--stage-text);
+}
+
+.dialog.stage-dialog h2 {
+  font-size: 40px;
+  line-height: 1.25;
+}
+
+.stop-reasons {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.stop-reason {
+  min-height: 72px;
+  padding: 12px 24px;
+  border: 2px solid var(--stage-muted);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--stage-text);
+  font: inherit;
+  font-size: 36px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stop-reason.stop-pain {
+  border-color: var(--stage-stop);
+  color: var(--stage-stop);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    transition: none !important;
+  }
+}

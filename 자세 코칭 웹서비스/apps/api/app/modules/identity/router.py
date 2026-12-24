@@ -1,10 +1,14 @@
-"""로그인, 초대 수락, 내 정보, 관리자(계정·배정·감사 기록·기관 설정) 경로."""
+"""로그인, 초대 수락, 내 정보·내 데이터, 관리자(계정·배정·감사 기록·기관 설정) 경로."""
 
+import csv
+import io
+import json
 import uuid
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Path, Request, Response, status
+from fastapi import APIRouter, Depends, Path, Query, Request, Response, status
+from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel, ConfigDict, Field
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.auth import (
     AdminPrincipal,
     CurrentPrincipal,
+    MemberPrincipal,
     Principal,
     Role,
     check_origin,
@@ -124,6 +129,99 @@ async def accept_invitation(
 @me_router.get("/me", response_model=MeOut)
 async def get_me(p: CurrentPrincipal, db: Db) -> MeOut:
     return await _me_out(db, p)
+
+
+# ── 내 데이터(SPEC 5.1 U11) ──────────────────────────────
+
+CSV_COLUMNS = (
+    "session_id",
+    "session_started_at",
+    "session_status",
+    "stop_reason",
+    "set_id",
+    "exercise_id",
+    "exercise_version",
+    "target",
+    "seq",
+    "result",
+    "peak",
+    "duration_ms",
+    "quality",
+    "cues",
+)
+
+
+def _csv(data: dict[str, Any]) -> str:
+    """반복 하나가 한 줄. 8채널 신호는 JSON 내려받기에만 넣는다."""
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(CSV_COLUMNS)
+    for s in data["sessions"]:
+        for st in s["sets"]:
+            for r in st["reps"]:
+                w.writerow(
+                    [
+                        s["id"],
+                        s["started_at"].isoformat(),
+                        s["status"],
+                        s["stop_reason"] or "",
+                        st["id"],
+                        st["exercise_id"],
+                        st["exercise_version"],
+                        "" if st["target"] is None else st["target"],
+                        r["seq"],
+                        r["result"],
+                        "" if r["peak"] is None else r["peak"],
+                        r["duration_ms"],
+                        "" if r["quality"] is None else r["quality"],
+                        "|".join(r["cues"]),
+                    ]
+                )
+    return out.getvalue()
+
+
+@me_router.post("/me/export")
+async def export_my_data(
+    p: MemberPrincipal,
+    request: Request,
+    db: Db,
+    format: Annotated[Literal["json", "csv"], Query()] = "json",
+) -> Response:
+    data = await service.export_my_data(db, p, client_ip(request), format)
+    if format == "csv":
+        # 엑셀에서 한글이 깨지지 않도록 BOM을 붙인다.
+        body = "\ufeff" + _csv(data)
+        media = "text/csv; charset=utf-8"
+    else:
+        body = json.dumps(jsonable_encoder(data), ensure_ascii=False, indent=2)
+        media = "application/json"
+    return Response(
+        content=body,
+        media_type=media,
+        headers={
+            "Content-Disposition": f'attachment; filename="my-exercise-data.{format}"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+class DeletionIn(Strict):
+    scope: Literal["records", "account"]
+
+
+class DeletionOut(BaseModel):
+    scope: Literal["records", "account"]
+    deleted_sessions: int
+
+
+@me_router.post("/me/deletion-request", response_model=DeletionOut)
+async def request_deletion(
+    p: MemberPrincipal, body: DeletionIn, request: Request, db: Db, response: Response
+) -> DeletionOut:
+    out = await service.request_deletion(db, p, body.scope, client_ip(request))
+    if body.scope == "account":
+        clear_auth_cookies(response)
+    return DeletionOut.model_validate(out)
 
 
 # ── 관리자 ──────────────────────────────────────────────

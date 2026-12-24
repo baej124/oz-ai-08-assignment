@@ -65,6 +65,19 @@ docker run --rm -v "${PWD}:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --
 
 개발용 측정 화면: 개발 서버에서 http://127.0.0.1:5173/dev/measure — 카메라 또는 녹화 파일(파일 고르기, 또는 `public/`에 둔 파일을 `?video=/파일이름.mp4`로)을 넣어 FPS·지연·이동량 그래프·이벤트 기록을 본다. 배포 빌드에는 들어가지 않는다. 결정 사항은 [ADR 0002](docs/adr/0002-camera-and-voice.md).
 
+회원 화면 흐름: 로그인 → (처음이면) 동의 → 오늘의 운동 → 운동 전 확인 → 카메라 준비·기준 측정·운동·휴식 → 결과 → 추이, 내 데이터(내려받기·동의 철회·계정 삭제 요청). 연결이 끊기면 기록을 이 기기(localStorage)에 보관했다가 다시 연결되면 보낸다. 결정 사항은 [ADR 0004](docs/adr/0004-member-screens.md).
+
+화면 자동 시험 (Playwright). 서버를 띄우고 시연 데이터를 넣은 뒤 이 폴더에서 실행한다.
+
+```powershell
+docker compose -f compose.yaml -f compose.dev.yaml up --build -d --wait
+docker compose -f compose.yaml -f compose.dev.yaml exec api python -m app.seed
+npx --prefix apps/web playwright install chromium   # 처음 한 번
+npx --prefix apps/web playwright test member
+```
+
+시험은 카메라 대신 관절 좌표 기록 파일(`tests/fixtures/pose/squat-side-10.json`, 측정 엔진의 합성기로 만든 옆모습 스쿼트 10회)을 재생하는 시험 전용 빌드(`VITE_POSE_REPLAY=1`, `apps/web/dist-e2e`)를 5173번에 띄워 쓴다. 배포 빌드에는 재생 코드가 들어가지 않는다. 시연 회원 `member1.a`에 운동 기록이 쌓이고, `member2.a`는 건강 관련 정보 동의를 철회한 상태로 끝난다(다시 돌리면 동의부터 다시 한다). 실제 카메라와 MediaPipe 연결은 개발용 측정 화면으로 따로 확인한다.
+
 ## 구조
 
 ```text

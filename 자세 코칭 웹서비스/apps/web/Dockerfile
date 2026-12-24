@@ -5,6 +5,8 @@ WORKDIR /src/apps/web
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY exercises /src/exercises
+# 시험 파일(src/**/*.test.ts)도 타입 검사를 하므로 시험용 관절 좌표 기록을 빌드 단계에만 넣는다. 최종 이미지에는 들어가지 않는다.
+COPY tests/fixtures /src/tests/fixtures
 COPY apps/web ./
 # prebuild 단계가 MediaPipe 모델을 받아 SHA-256을 확인한다.
 RUN npm run build

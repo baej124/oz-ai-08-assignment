@@ -3,7 +3,7 @@
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from redis.asyncio import Redis
 from sqlalchemy import func, select, text, update
@@ -18,6 +18,7 @@ from app.core.errors import AppError, not_found
 from app.core.pagination import decode_cursor, encode_cursor
 from app.core.security import hash_password, new_token, normalize_email, token_hash, verify_password
 from app.modules.audit import service as audit
+from app.modules.consent import service as consent
 from app.modules.identity.models import (
     AuthSession,
     CoachAssignment,
@@ -26,6 +27,7 @@ from app.modules.identity.models import (
     Organization,
     User,
 )
+from app.modules.sessions import service as sessions
 
 INVITATION_DAYS = 7
 
@@ -135,6 +137,55 @@ async def me(db: AsyncSession, p: Principal) -> dict[str, Any]:
         "role": p.role,
         "org": {"id": org.id, "name": org.name},
     }
+
+
+# ── 내 데이터(SPEC 5.1 U11, 9.3) ──────────────────────────────
+
+DeletionScope = Literal["records", "account"]
+
+
+async def export_my_data(db: AsyncSession, p: Principal, ip: str, fmt: str) -> dict[str, Any]:
+    """회원 본인의 정보, 동의 기록, 운동 기록. 내려받은 사실을 감사 기록에 남긴다."""
+    data = {
+        "exported_at": datetime.now(UTC),
+        "profile": await me(db, p),
+        "consents": await consent.history(db, p),
+        "sessions": await sessions.export_sessions(db, p),
+    }
+    await audit.record(
+        db, p, "data.export", target_type="user", target_id=p.user_id, ip=ip, meta={"format": fmt}
+    )
+    return data
+
+
+async def request_deletion(
+    db: AsyncSession, p: Principal, scope: DeletionScope, ip: str
+) -> dict[str, Any]:
+    """records: 운동 기록을 바로 지운다.
+    account: 운동 기록을 지우고, 계정을 바로 쓸 수 없게 하고, 모든 로그인을 끝낸다.
+    이름·이메일은 관리 절차에서 지운다(R1에는 자동 삭제 작업이 없다. ADR 0004).
+    """
+    deleted = await sessions.delete_records(db, p)
+    if scope == "account":
+        user = await db.get(User, p.user_id)
+        if user is None:
+            raise AppError(401, "not_authenticated")
+        user.status = "deletion_requested"
+        await db.execute(
+            update(AuthSession)
+            .where(AuthSession.user_id == p.user_id, AuthSession.revoked_at.is_(None))
+            .values(revoked_at=func.now())
+        )
+    await audit.record(
+        db,
+        p,
+        "data.delete_request",
+        target_type="user",
+        target_id=p.user_id,
+        ip=ip,
+        meta={"scope": scope, "sessions": deleted},
+    )
+    return {"scope": scope, "deleted_sessions": deleted}
 
 
 # ── 관리자 ──────────────────────────────────────────────

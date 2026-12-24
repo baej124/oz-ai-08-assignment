@@ -8,12 +8,13 @@
 
 import hashlib
 import json
+import statistics
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -238,7 +239,9 @@ def session_item(s: ExerciseSession) -> dict[str, Any]:
     }
 
 
-async def session_detail(db: AsyncSession, s: ExerciseSession) -> dict[str, Any]:
+async def session_detail(
+    db: AsyncSession, s: ExerciseSession, *, with_features: bool = False
+) -> dict[str, Any]:
     sets = (
         await db.scalars(
             select(SessionSet).where(SessionSet.session_id == s.id).order_by(SessionSet.created_at)
@@ -273,6 +276,7 @@ async def session_detail(db: AsyncSession, s: ExerciseSession) -> dict[str, Any]
                         "peak": r.peak,
                         "quality": r.quality,
                         "cues": r.cues,
+                        **({"features": r.features} if with_features else {}),
                     }
                     for r in by_set.get(x.id, [])
                 ],
@@ -321,3 +325,120 @@ async def last_session_at(
         )
     ).all()
     return {r[0]: r[1] for r in rows}
+
+
+# ── 추이(SPEC 5.1 U9, 7.6) ─────────────────────────────────────
+
+# 최소 감지 변화량. 각도는 SPEC 7.6의 초기 기준 25°. 이동 비율은 근거가 없어 비교하지 않는다.
+MDC: dict[str, float | None] = {"deg": 25.0, "ratio": None}
+TREND_LIMIT = 100
+
+TrendChange = Literal["up", "down", "similar", "not_comparable"]
+
+
+def classify_change(prev: dict[str, Any] | None, cur: dict[str, Any]) -> TrendChange:
+    """앞 값과 비교한 변화. 오차보다 작은 차이는 "비슷함"(SPEC 5.1 U9, DESIGN 7.5)."""
+    mdc = MDC.get(cur["unit"])
+    if prev is None or mdc is None or cur["value"] is None or prev["value"] is None:
+        return "not_comparable"
+    diff = cur["value"] - prev["value"]
+    if abs(diff) < mdc:
+        return "similar"
+    return "up" if diff > 0 else "down"
+
+
+def _same_versions(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    return bool(
+        a["engine_version"] == b["engine_version"]
+        and a["exercise_version"] == b["exercise_version"]
+    )
+
+
+async def trends(
+    db: AsyncSession, p: Principal, exercise_id: str | None = None
+) -> list[dict[str, Any]]:
+    """세션·운동마다 점 하나. 값은 센 반복(완전+부분)의 최대 이동량 중앙값.
+
+    엔진이나 운동 정의의 판이 바뀐 점에는 `break_before`를 두고, 판이 다른 값과는 비교하지 않는다.
+    """
+    q = (
+        select(SessionSet, ExerciseSession)
+        .join(ExerciseSession, ExerciseSession.id == SessionSet.session_id)
+        .where(ExerciseSession.subject_id == p.subject_id)
+        .order_by(ExerciseSession.started_at, SessionSet.created_at)
+    )
+    if exercise_id is not None:
+        q = q.where(SessionSet.exercise_id == exercise_id)
+    rows = (await db.execute(q)).all()
+    if not rows:
+        return []
+    reps = (await db.scalars(select(Rep).where(Rep.set_id.in_([st.id for st, _ in rows])))).all()
+    by_set: dict[uuid.UUID, list[Rep]] = {}
+    for r in reps:
+        by_set.setdefault(r.set_id, []).append(r)
+
+    groups: dict[tuple[uuid.UUID, str], dict[str, Any]] = {}
+    for st, sess in rows:
+        g = groups.setdefault(
+            (sess.id, st.exercise_id),
+            {"session": sess, "set": st, "reps": []},
+        )
+        g["reps"].extend(by_set.get(st.id, []))
+
+    infos = load_exercises()
+    points: list[dict[str, Any]] = []
+    last_point: dict[str, dict[str, Any]] = {}
+    last_valued: dict[str, dict[str, Any]] = {}
+    for g in list(groups.values())[-TREND_LIMIT:]:
+        sess, st = g["session"], g["set"]
+        counted = [r.peak for r in g["reps"] if r.result != "unmeasured" and r.peak is not None]
+        info = infos.get(st.exercise_id)
+        point: dict[str, Any] = {
+            "session_id": sess.id,
+            "started_at": sess.started_at,
+            "exercise_id": st.exercise_id,
+            "exercise_version": st.exercise_version,
+            "engine_version": sess.engine_version,
+            "unit": info.unit if info else "deg",
+            "value": statistics.median(counted) if counted else None,
+            "counted": len(counted),
+            "full": sum(1 for r in g["reps"] if r.result == "full"),
+            "unmeasured": sum(1 for r in g["reps"] if r.result == "unmeasured"),
+            "target": st.target,
+        }
+        prev = last_point.get(st.exercise_id)
+        point["break_before"] = prev is not None and not _same_versions(prev, point)
+        ref = last_valued.get(st.exercise_id)
+        point["change"] = classify_change(
+            ref if ref is not None and _same_versions(ref, point) else None, point
+        )
+        points.append(point)
+        last_point[st.exercise_id] = point
+        if point["value"] is not None:
+            last_valued[st.exercise_id] = point
+    return points
+
+
+# ── 내 데이터(SPEC 5.1 U11, 9.3) ──────────────────────────────
+
+
+async def export_sessions(db: AsyncSession, p: Principal) -> list[dict[str, Any]]:
+    """회원 본인의 모든 세션(반복별 측정값과 8채널 신호 포함)."""
+    sessions = (
+        await db.scalars(
+            select(ExerciseSession)
+            .where(ExerciseSession.subject_id == p.subject_id)
+            .order_by(ExerciseSession.started_at)
+        )
+    ).all()
+    return [await session_detail(db, s, with_features=True) for s in sessions]
+
+
+async def delete_records(db: AsyncSession, p: Principal) -> int:
+    """회원 본인의 운동 기록을 모두 지운다. 세트·반복·모델 결과·리포트는 함께 지워진다."""
+    result = await db.execute(
+        delete(ExerciseSession)
+        .where(ExerciseSession.subject_id == p.subject_id)
+        .returning(ExerciseSession.id)
+    )
+    return len(result.scalars().all())

@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Header, status
+from fastapi import APIRouter, Depends, Header, Query, status
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -38,6 +38,7 @@ class ExerciseOut(BaseModel):
     unit: Literal["deg", "ratio"]
     reviewed: bool
     safety_note: str
+    aid: str | None = Field(description="필요한 보조물. 없으면 null")
 
 
 @router.get("/exercises", response_model=list[ExerciseOut], tags=["exercises"])
@@ -51,6 +52,7 @@ async def list_exercises(p: CurrentPrincipal) -> list[ExerciseOut]:
             unit=e.unit,
             reviewed=e.reviewed,
             safety_note=e.safety_note,
+            aid=e.aid,
         )
         for e in load_exercises().values()
     ]
@@ -231,3 +233,32 @@ async def complete_session(s: OwnedSession) -> SessionOut:
 @router.post("/sessions/{session_id}/stop", response_model=SessionOut)
 async def stop_session(s: OwnedSession, body: StopIn) -> SessionOut:
     return SessionOut.model_validate(service.session_item(await service.stop(s, body.reason)))
+
+
+class TrendPoint(BaseModel):
+    session_id: uuid.UUID
+    started_at: datetime
+    exercise_id: str
+    exercise_version: int
+    engine_version: str
+    unit: Literal["deg", "ratio"]
+    value: float | None = Field(description="센 반복의 최대 이동량 중앙값. 센 반복이 없으면 null")
+    counted: int
+    full: int
+    unmeasured: int
+    target: float | None
+    break_before: bool = Field(description="엔진이나 운동 정의의 판이 앞 점과 다름")
+    change: Literal["up", "down", "similar", "not_comparable"]
+
+
+class TrendsOut(BaseModel):
+    mdc: dict[str, float | None] = Field(description="단위별 최소 감지 변화량(SPEC 7.6)")
+    points: list[TrendPoint]
+
+
+@router.get("/me/trends", response_model=TrendsOut)
+async def my_trends(
+    p: MemberPrincipal, db: Db, exercise_id: Annotated[str | None, Query(max_length=40)] = None
+) -> TrendsOut:
+    points = await service.trends(db, p, exercise_id)
+    return TrendsOut(mdc=service.MDC, points=[TrendPoint.model_validate(x) for x in points])

@@ -15,6 +15,7 @@ from app.core.request_context import RequestContextMiddleware
 from app.modules.consent.router import router as consent_router
 from app.modules.identity.coach_router import coach
 from app.modules.identity.router import admin, auth, me_router
+from app.modules.programs.router import router as programs_router
 from app.modules.sessions.router import router as sessions_router
 
 log = structlog.get_logger()
@@ -57,7 +58,17 @@ def create_app() -> FastAPI:
     install_error_handlers(app)
     app.add_middleware(RequestContextMiddleware)
     api = APIRouter(prefix="/api/v1")
-    for router in (health, auth, me_router, consent_router, sessions_router, coach, admin):
+    routers = (
+        health,
+        auth,
+        me_router,
+        consent_router,
+        programs_router,
+        sessions_router,
+        coach,
+        admin,
+    )
+    for router in routers:
         api.include_router(router)
     app.include_router(api)
     return app

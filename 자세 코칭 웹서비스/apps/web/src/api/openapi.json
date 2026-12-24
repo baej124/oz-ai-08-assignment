@@ -275,6 +275,46 @@
         "title": "ConsentOut",
         "type": "object"
       },
+      "DeletionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "scope": {
+            "enum": [
+              "records",
+              "account"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope"
+        ],
+        "title": "DeletionIn",
+        "type": "object"
+      },
+      "DeletionOut": {
+        "properties": {
+          "deleted_sessions": {
+            "title": "Deleted Sessions",
+            "type": "integer"
+          },
+          "scope": {
+            "enum": [
+              "records",
+              "account"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "deleted_sessions"
+        ],
+        "title": "DeletionOut",
+        "type": "object"
+      },
       "DocumentVersions": {
         "properties": {
           "required": {
@@ -315,6 +355,18 @@
       },
       "ExerciseOut": {
         "properties": {
+          "aid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "필요한 보조물. 없으면 null",
+            "title": "Aid"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -359,7 +411,8 @@
           "view",
           "unit",
           "reviewed",
-          "safety_note"
+          "safety_note",
+          "aid"
         ],
         "title": "ExerciseOut",
         "type": "object"
@@ -670,6 +723,65 @@
           "name"
         ],
         "title": "OrgOut",
+        "type": "object"
+      },
+      "ProgramItemOut": {
+        "properties": {
+          "exercise_id": {
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          },
+          "sets": {
+            "title": "Sets",
+            "type": "integer"
+          },
+          "weekdays": {
+            "description": "0=월 … 6=일",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercise_id",
+          "sets",
+          "reps",
+          "weekdays"
+        ],
+        "title": "ProgramItemOut",
+        "type": "object"
+      },
+      "ProgramOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "created_at",
+          "items"
+        ],
+        "title": "ProgramOut",
         "type": "object"
       },
       "RepIn": {
@@ -1306,6 +1418,139 @@
           "reason"
         ],
         "title": "StopIn",
+        "type": "object"
+      },
+      "TrendPoint": {
+        "properties": {
+          "break_before": {
+            "description": "엔진이나 운동 정의의 판이 앞 점과 다름",
+            "title": "Break Before",
+            "type": "boolean"
+          },
+          "change": {
+            "enum": [
+              "up",
+              "down",
+              "similar",
+              "not_comparable"
+            ],
+            "title": "Change",
+            "type": "string"
+          },
+          "counted": {
+            "title": "Counted",
+            "type": "integer"
+          },
+          "engine_version": {
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "exercise_id": {
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "exercise_version": {
+            "title": "Exercise Version",
+            "type": "integer"
+          },
+          "full": {
+            "title": "Full",
+            "type": "integer"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "enum": [
+              "deg",
+              "ratio"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "unmeasured": {
+            "title": "Unmeasured",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "센 반복의 최대 이동량 중앙값. 센 반복이 없으면 null",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "session_id",
+          "started_at",
+          "exercise_id",
+          "exercise_version",
+          "engine_version",
+          "unit",
+          "value",
+          "counted",
+          "full",
+          "unmeasured",
+          "target",
+          "break_before",
+          "change"
+        ],
+        "title": "TrendPoint",
+        "type": "object"
+      },
+      "TrendsOut": {
+        "properties": {
+          "mdc": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "단위별 최소 감지 변화량(SPEC 7.6)",
+            "title": "Mdc",
+            "type": "object"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/TrendPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mdc",
+          "points"
+        ],
+        "title": "TrendsOut",
         "type": "object"
       },
       "UserOut": {
@@ -2265,6 +2510,171 @@
         "summary": "Grant",
         "tags": [
           "consents"
+        ]
+      }
+    },
+    "/api/v1/me/deletion-request": {
+      "post": {
+        "operationId": "request_deletion_api_v1_me_deletion_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Deletion",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/export": {
+      "post": {
+        "operationId": "export_my_data_api_v1_me_export_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export My Data",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/program": {
+      "get": {
+        "operationId": "my_program_api_v1_me_program_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProgramOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response My Program Api V1 Me Program Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Program",
+        "tags": [
+          "programs"
+        ]
+      }
+    },
+    "/api/v1/me/trends": {
+      "get": {
+        "operationId": "my_trends_api_v1_me_trends_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "exercise_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exercise Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Trends",
+        "tags": [
+          "sessions"
         ]
       }
     },

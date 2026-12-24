@@ -300,6 +300,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/deletion-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Deletion */
+        post: operations["request_deletion_api_v1_me_deletion_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export My Data */
+        post: operations["export_my_data_api_v1_me_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Program */
+        get: operations["my_program_api_v1_me_program_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Trends */
+        get: operations["my_trends_api_v1_me_trends_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions": {
         parameters: {
             query?: never;
@@ -521,6 +589,24 @@ export interface components {
              */
             type: "service" | "health" | "external_llm" | "improvement";
         };
+        /** DeletionIn */
+        DeletionIn: {
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "records" | "account";
+        };
+        /** DeletionOut */
+        DeletionOut: {
+            /** Deleted Sessions */
+            deleted_sessions: number;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "records" | "account";
+        };
         /** DocumentVersions */
         DocumentVersions: {
             /** Required */
@@ -532,6 +618,11 @@ export interface components {
         };
         /** ExerciseOut */
         ExerciseOut: {
+            /**
+             * Aid
+             * @description 필요한 보조물. 없으면 null
+             */
+            aid: string | null;
             /** Id */
             id: string;
             /** Name */
@@ -690,6 +781,32 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** ProgramItemOut */
+        ProgramItemOut: {
+            /** Exercise Id */
+            exercise_id: string;
+            /** Reps */
+            reps: number;
+            /** Sets */
+            sets: number;
+            /**
+             * Weekdays
+             * @description 0=월 … 6=일
+             */
+            weekdays: number[];
+        };
+        /** ProgramOut */
+        ProgramOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Items */
+            items: components["schemas"]["ProgramItemOut"][];
+            /** Version */
+            version: number;
         };
         /** RepIn */
         RepIn: {
@@ -899,6 +1016,65 @@ export interface components {
              * @enum {string}
              */
             reason: "tired" | "pain" | "other";
+        };
+        /** TrendPoint */
+        TrendPoint: {
+            /**
+             * Break Before
+             * @description 엔진이나 운동 정의의 판이 앞 점과 다름
+             */
+            break_before: boolean;
+            /**
+             * Change
+             * @enum {string}
+             */
+            change: "up" | "down" | "similar" | "not_comparable";
+            /** Counted */
+            counted: number;
+            /** Engine Version */
+            engine_version: string;
+            /** Exercise Id */
+            exercise_id: string;
+            /** Exercise Version */
+            exercise_version: number;
+            /** Full */
+            full: number;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Target */
+            target: number | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "deg" | "ratio";
+            /** Unmeasured */
+            unmeasured: number;
+            /**
+             * Value
+             * @description 센 반복의 최대 이동량 중앙값. 센 반복이 없으면 null
+             */
+            value: number | null;
+        };
+        /** TrendsOut */
+        TrendsOut: {
+            /**
+             * Mdc
+             * @description 단위별 최소 감지 변화량(SPEC 7.6)
+             */
+            mdc: {
+                [key: string]: number | null;
+            };
+            /** Points */
+            points: components["schemas"]["TrendPoint"][];
         };
         /** UserOut */
         UserOut: {
@@ -1533,6 +1709,121 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_deletion_api_v1_me_deletion_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_my_data_api_v1_me_export_post: {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_program_api_v1_me_program_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramOut"] | null;
+                };
+            };
+        };
+    };
+    my_trends_api_v1_me_trends_get: {
+        parameters: {
+            query?: {
+                exercise_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendsOut"];
+                };
             };
             /** @description Validation Error */
             422: {

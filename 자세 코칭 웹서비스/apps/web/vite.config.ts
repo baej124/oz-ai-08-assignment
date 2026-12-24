@@ -5,6 +5,8 @@ import { defineConfig, type Plugin } from "vite";
 
 // 운동 정의 YAML은 저장소 루트의 exercises/에 있다(서버와 함께 쓴다).
 const exercisesDir = fileURLToPath(new URL("../../exercises", import.meta.url));
+// 시험용 고정 데이터(관절 좌표 기록 등). 시험에서만 읽는다.
+const fixturesDir = fileURLToPath(new URL("../../tests/fixtures", import.meta.url));
 
 /**
  * 개발 서버 전용. MediaPipe는 Worker 안에서 public/mediapipe/wasm의 모듈을 import()로 불러오는데,
@@ -30,9 +32,11 @@ export default defineConfig({
   server: {
     host: "127.0.0.1",
     port: 5173,
-    fs: { allow: [".", exercisesDir] },
+    fs: { allow: [".", exercisesDir, fixturesDir] },
     proxy: { "/api": { target: "http://127.0.0.1:8000", changeOrigin: false } },
   },
+  // 시험 전용 빌드를 띄울 때(Playwright). 프록시는 server.proxy를 그대로 쓴다.
+  preview: { host: "127.0.0.1" },
   test: {
     include: ["src/**/*.test.{ts,tsx}"],
     coverage: {

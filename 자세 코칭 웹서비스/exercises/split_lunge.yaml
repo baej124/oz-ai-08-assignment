@@ -23,4 +23,4 @@ rules:
     when: "rep_duration_s < 1.5"
     priority: 3
     cue: "조금 더 천천히 해 볼게요"
-safety: { note: "벽이나 의자를 잡고 하고, 무릎이 아프면 바로 멈추세요" }
+safety: { note: "벽이나 의자를 잡고 하고, 무릎이 아프면 바로 멈추세요", aid: "벽 또는 의자" }

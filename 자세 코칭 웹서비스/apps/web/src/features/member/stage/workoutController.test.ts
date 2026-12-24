@@ -177,3 +177,36 @@ describe("운동 화면 흐름: 기준 측정과 운동", () => {
     expect(voice.texts("info")).toContain("화면으로 돌아오면 이어서 할게요");
   });
 });
+
+describe("운동 화면 흐름: 다음 세트와 목표 조절", () => {
+  it("다음 세트는 횟수만 0으로 돌리고 기준 측정을 다시 하지 않는다", () => {
+    const { d } = setup(2);
+    toRunning(d);
+    for (let i = 0; i < 2; i++) {
+      d.run(2.5, (u) => pose(10 + 95 * bump(u)));
+      d.run(0.8, () => pose(10));
+    }
+    expect(d.views.at(-1)?.setDone).toBe(true);
+    const target = d.c.target;
+    d.c.startNextSet();
+    d.run(2.5, (u) => pose(10 + 95 * bump(u)));
+    const v = d.run(0.8, () => pose(10));
+    expect(v.phase).toBe("running");
+    expect(v.setDone).toBe(false);
+    expect(v.reps.full).toBe(1);
+    expect(v.count).toBe("1");
+    expect(d.c.target).toBe(target);
+  });
+
+  it("목표는 낮출 수 있고, 처음 목표로 되돌리는 것은 회원이 고를 때만 한다", () => {
+    const { d } = setup(5);
+    expect(d.c.lowerTarget()).toBeNull(); // 기준 측정 전
+    toRunning(d);
+    const first = d.c.target as number;
+    expect(d.c.calibratedTarget).toBe(first);
+    const lowered = d.c.lowerTarget() as number;
+    expect(lowered).toBeCloseTo(first * 0.9);
+    expect(d.c.target).toBeCloseTo(first * 0.9);
+    expect(d.c.restoreTarget()).toBeCloseTo(first);
+  });
+});
