@@ -1,5 +1,6 @@
 // 화면 쪽 자세 추정 연결. 영상의 새 프레임마다(requestVideoFrameCallback) 추론이 비어 있으면 보내고,
 // 처리 중이면 그 프레임을 버린다. 시간은 영상 프레임의 시각을 쓴다(SPEC 7.1).
+import type { WorldPoint } from "../engine/repFeatureBuffer";
 import type { Landmark } from "../engine/types";
 import { modelUrl, WASM_BASE, type Delegate, type FromWorker, type ModelVariant, type ToWorker } from "./protocol";
 import { BusyGate, RecentValues, RollingRate } from "./stats";
@@ -9,6 +10,8 @@ export interface PoseResult {
   width: number;
   height: number;
   poses: Landmark[][];
+  /** 사람별 월드 좌표. 녹화 파일 재생에는 없다. */
+  world?: WorldPoint[][];
   inferMs: number;
   /** 프레임을 잡은 순간부터 결과를 받을 때까지(ms) */
   latencyMs: number;
@@ -132,7 +135,15 @@ export class PoseEstimator {
     this.infer.push(msg.inferMs);
     this.latency.push(latencyMs);
     if (this.disposed) return;
-    this.o.onResult({ tMs: msg.tMs, width: msg.width, height: msg.height, poses: msg.poses, inferMs: msg.inferMs, latencyMs });
+    this.o.onResult({
+      tMs: msg.tMs,
+      width: msg.width,
+      height: msg.height,
+      poses: msg.poses,
+      ...(msg.world ? { world: msg.world } : {}),
+      inferMs: msg.inferMs,
+      latencyMs,
+    });
   }
 
   get modeName(): "camera" | "file" {

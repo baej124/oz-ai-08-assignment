@@ -16,6 +16,9 @@ dependencies = [
     "structlog>=25.4",
     "pyyaml>=6.0",
     "argon2-cffi>=25.1",
+    # 자세 분류 모델의 섀도 모드 점수(SPEC 8.1)
+    "numpy>=2.5",
+    "onnxruntime>=1.32",
 ]
 
 # 컨테이너 안에서 `docker compose run --rm api pytest tests --cov=app`로 시험하기 위한 도구(PLAN P3).

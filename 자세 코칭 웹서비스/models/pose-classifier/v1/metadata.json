@@ -1,0 +1,153 @@
+{
+ "version": "v1",
+ "feature_schema": "feat-v1",
+ "input": {
+  "name": "features",
+  "dtype": "float32",
+  "shape": [
+   "N",
+   64,
+   8
+  ]
+ },
+ "output": {
+  "name": "p_correct",
+  "dtype": "float32",
+  "shape": [
+   "N"
+  ]
+ },
+ "data_hash": "233cc6a0c05844326c9409d818637c9e15d8a3cfdee7bb328f466198c808418e",
+ "shadow": true,
+ "max_diff_limit": 0.0001,
+ "models": {
+  "squat": {
+   "model_version": "pose-v1-squat-lgbm-233cc6a0",
+   "kind": "lgbm",
+   "file": "squat.onnx",
+   "sha256": "c92b19912501da94a75aec2eb689757b649c54adb6509b916eb9edb029c66f01",
+   "selected_in_cv": "lgbm",
+   "train_n": 200,
+   "max_abs_diff": 8.85307310793948e-08,
+   "max_abs_diff_batch1": 6.854834420921829e-08,
+   "cv": {
+    "auroc": 0.87,
+    "auroc_ci95": [
+     0.778285,
+     0.9818025
+    ],
+    "macro_f1": 0.8244690187818149,
+    "brier": 0.15523544649395007,
+    "min_subject_auroc": 0.83
+   }
+  },
+  "knee_raise": {
+   "model_version": "pose-v1-knee_raise-lgbm-233cc6a0",
+   "kind": "lgbm",
+   "file": "knee_raise.onnx",
+   "sha256": "e1d78957a496ac3b57f15160897a7e5d7372dd5128a97dbede71368f8b9e6a5f",
+   "selected_in_cv": "lgbm",
+   "train_n": 200,
+   "max_abs_diff": 9.00800879444219e-08,
+   "max_abs_diff_batch1": 7.283409342306868e-08,
+   "cv": {
+    "auroc": 0.9561,
+    "auroc_ci95": [
+     0.9165,
+     0.9873000000000001
+    ],
+    "macro_f1": 0.8344993605657113,
+    "brier": 0.09620517987932617,
+    "min_subject_auroc": 0.87
+   }
+  },
+  "split_lunge": {
+   "model_version": "pose-v1-split_lunge-lgbm-233cc6a0",
+   "kind": "lgbm",
+   "file": "split_lunge.onnx",
+   "sha256": "ed342fc37d2255568c5934ec52cbc380d10ce651cb9ff0cc3acff4ccad0f5042",
+   "selected_in_cv": "rules",
+   "train_n": 200,
+   "max_abs_diff": 8.377978844009704e-08,
+   "max_abs_diff_batch1": 8.28845633195005e-08,
+   "cv": {
+    "auroc": 0.8651,
+    "auroc_ci95": [
+     0.8067975,
+     0.9342050000000001
+    ],
+    "macro_f1": 0.7584541062801933,
+    "brier": 0.17396968646124655,
+    "min_subject_auroc": 0.73
+   }
+  },
+  "side_lunge": {
+   "model_version": "pose-v1-side_lunge-lgbm-233cc6a0",
+   "kind": "lgbm",
+   "file": "side_lunge.onnx",
+   "sha256": "34409fe78cf6ca28b90863df80a31065a273325388303f33b7933cdb679adeb5",
+   "selected_in_cv": "rules",
+   "train_n": 200,
+   "max_abs_diff": 8.673464846342682e-08,
+   "max_abs_diff_batch1": 8.673464846342682e-08,
+   "cv": {
+    "auroc": 0.7808000000000002,
+    "auroc_ci95": [
+     0.67388,
+     0.8915074999999999
+    ],
+    "macro_f1": 0.7290244881573664,
+    "brier": 0.22936857264381758,
+    "min_subject_auroc": 0.49
+   }
+  },
+  "sit_to_stand": {
+   "model_version": "pose-v1-sit_to_stand-cnn-233cc6a0",
+   "kind": "cnn",
+   "file": "sit_to_stand.onnx",
+   "sha256": "a6ae2bd1940de50e9c23731eb1091d37fd37edcfe95e1a0860613a25e25ee8f8",
+   "selected_in_cv": "cnn",
+   "train_n": 200,
+   "max_abs_diff": 1.1920928955078125e-07,
+   "max_abs_diff_batch1": 5.960464477539063e-08,
+   "cv": {
+    "auroc": 0.9596,
+    "auroc_ci95": [
+     0.8998974999999999,
+     0.9930025
+    ],
+    "macro_f1": 0.8798076923076923,
+    "brier": 0.0878549367961612,
+    "min_subject_auroc": 0.6799999999999999
+   }
+  },
+  "leg_raise": {
+   "model_version": "pose-v1-leg_raise-lgbm-233cc6a0",
+   "kind": "lgbm",
+   "file": "leg_raise.onnx",
+   "sha256": "7a870bcadccf773985e3a6bbf001b5dfe648a90787c49dcc4273153cec28588b",
+   "selected_in_cv": "lgbm",
+   "train_n": 200,
+   "max_abs_diff": 8.503646626613348e-08,
+   "max_abs_diff_batch1": 7.383076083833373e-08,
+   "cv": {
+    "auroc": 0.8765999999999999,
+    "auroc_ci95": [
+     0.7353675000000001,
+     0.9689
+    ],
+    "macro_f1": 0.8087761674718197,
+    "brier": 0.15447158456914886,
+    "min_subject_auroc": 0.3
+   }
+  }
+ },
+ "tracking_jumps": {
+  "squat": 10,
+  "knee_raise": 0,
+  "split_lunge": 6,
+  "side_lunge": 6,
+  "sit_to_stand": 5,
+  "leg_raise": 30
+ }
+}

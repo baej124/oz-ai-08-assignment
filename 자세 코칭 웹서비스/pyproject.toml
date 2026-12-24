@@ -18,15 +18,34 @@ dev = [
     "types-jsonschema>=4.25",
     "types-PyYAML>=6.0",
 ]
+ml = [
+    "lightgbm>=4.7.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "onnx>=1.24.0",
+    "onnxmltools>=1.17.0",
+    "onnxruntime>=1.32.0",
+    "scikit-learn>=1.10.0",
+    "torch>=2.16.0",
+]
 
 [tool.uv]
 package = false
+# 자세 분류 모델(ml/)의 의존성도 기본으로 설치한다(pytest tests/ml).
+default-groups = ["dev", "ml"]
 
 [tool.uv.workspace]
 members = ["apps/api"]
 
 [tool.uv.sources]
 lower-body-coach-api = { workspace = true }
+# 학습은 CPU로 충분하다. Linux(CI)에서 CUDA 묶음(수 GB)을 받지 않도록 PyTorch의 CPU 전용 색인을 쓴다.
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.ruff]
 target-version = "py313"
@@ -55,8 +74,15 @@ plugins = ["pydantic.mypy"]
 module = ["arq.*"]
 ignore_missing_imports = true
 
+# 자세 분류 모델(ml/)이 쓰는 라이브러리 중 타입 정보가 없는 것
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "onnxmltools.*", "onnxruntime.*", "lightgbm.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["apps/api/tests", "tests"]
+# tests/ml이 저장소 최상위의 ml 패키지를 불러온다
+pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-ra --strict-markers --import-mode=importlib"

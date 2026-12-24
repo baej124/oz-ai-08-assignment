@@ -12,6 +12,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH=/opt/venv/bin:$PATH \
     LBC_EXERCISES_DIR=/src/exercises \
+    LBC_POSE_MODEL_DIR=/src/models/pose-classifier/v1 \
     PYTHONPATH=/src/apps/api \
     COVERAGE_FILE=/tmp/.coverage \
     COVERAGE_RCFILE=/src/pyproject.toml \
@@ -26,6 +27,8 @@ RUN uv sync --frozen --no-dev --group test --package lower-body-coach-api --no-i
 
 # 운동 정의(exercises/*.yaml)는 화면과 서버가 함께 쓰는 원본이다.
 COPY exercises exercises
+# 자세 분류 모델 묶음(섀도 모드, SPEC 8.1). 학습 코드와 데이터는 넣지 않는다.
+COPY models/pose-classifier models/pose-classifier
 COPY apps/api apps/api
 RUN uv sync --frozen --no-dev --group test --package lower-body-coach-api --no-editable
 

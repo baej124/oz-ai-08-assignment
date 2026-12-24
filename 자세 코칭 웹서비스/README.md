@@ -31,7 +31,7 @@ uv sync                          # .venv와 개발 도구 설치
 npm --prefix apps/web ci
 
 ruff check .; ruff format --check .
-mypy apps/api scripts tests
+mypy apps/api scripts tests ml
 pytest
 python scripts/check_terms.py    # 금지 표현 검사 (SPEC 2장, DESIGN 9장)
 npm --prefix apps/web run lint
@@ -77,6 +77,24 @@ npx --prefix apps/web playwright test member
 ```
 
 시험은 카메라 대신 관절 좌표 기록 파일(`tests/fixtures/pose/squat-side-10.json`, 측정 엔진의 합성기로 만든 옆모습 스쿼트 10회)을 재생하는 시험 전용 빌드(`VITE_POSE_REPLAY=1`, `apps/web/dist-e2e`)를 5173번에 띄워 쓴다. 배포 빌드에는 재생 코드가 들어가지 않는다. 시연 회원 `member1.a`에 운동 기록이 쌓이고, `member2.a`는 건강 관련 정보 동의를 철회한 상태로 끝난다(다시 돌리면 동의부터 다시 한다). 실제 카메라와 MediaPipe 연결은 개발용 측정 화면으로 따로 확인한다.
+
+## 자세 분류 모델 (P5, 섀도 모드)
+
+반복 1회가 기준 동작과 비슷한지를 확률로 내는 모델이다. **결과는 서버에 저장만 하고 화면에 보여주지 않는다**(SPEC 8.1). 숫자와 한계는 [모델 카드](models/pose-classifier/v1/MODEL_CARD.md), 결정 사항은 [ADR 0005](docs/adr/0005-pose-classifier.md).
+
+학습 데이터 UI-PRMD(PDDL 1.0)는 커밋하지 않는다. 저자 페이지(<https://www.idahofallshighered.org/vakanski/ui-prmd.html>)에 연결된 Zenodo 사본(record 23104965)에서 `Segmented Movements.zip`, `Incorrect Segmented Movements.zip`을 받아 MD5를 확인한 뒤(값은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) `ml/data/raw/` 아래에 푼다. Kinect 폴더만 있으면 되며 폴더 이름은 상관없다.
+
+```powershell
+python -m ml.prepare --check       # 파일 1,200개, 좌표 합성 점검, 가공 데이터 점검
+python -m ml.prepare               # ml/data/processed/feat-v1.npz 만들기
+python -m ml.prepare --figures     # 뼈대 그림 ml/figures/*.png
+python -m ml.train --cv subject    # 규칙·LightGBM·1D-CNN 사람 단위 교차검증 → models/pose-classifier/v1/cv_results.json
+python -m ml.export                # 운동별 ONNX, metadata.json, MODEL_CARD.md (변환 오차 1e-4 확인)
+pytest tests/ml                    # 원본 데이터 없이 도는 시험
+python -m ml.prepare --fixture     # (특징 계산을 바꿨을 때만) 공용 시험 예제 다시 만들기
+```
+
+화면은 반복이 끝날 때 MediaPipe 월드 좌표의 관절 8개로 같은 8채널 특징(`apps/web/src/engine/features.ts`)을 만들어 반복과 함께 보내고(관절 좌표 자체는 보내지 않는다), 서버는 `models/pose-classifier/v1/`의 ONNX 모델로 점수를 계산해 `model_scores`에 `shadow=true`로 저장한다. 모델이 없거나 계산할 수 없어도 반복 저장은 그대로 된다.
 
 ## 구조
 

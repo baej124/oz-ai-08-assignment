@@ -22,6 +22,7 @@ from app.core.auth import Principal
 from app.core.errors import AppError, not_found
 from app.core.exercises import ExerciseInfo, load_exercises
 from app.modules.consent import service as consent
+from app.modules.scoring import service as scoring
 from app.modules.sessions.models import ExerciseSession, IdempotencyRecord, Rep, SessionSet
 
 StopReason = Literal["tired", "pain", "other"]
@@ -198,9 +199,14 @@ async def save_reps(
             )
             # 다른 키로 같은 반복을 다시 보내도 한 번만 저장된다.
             .on_conflict_do_nothing(index_elements=["set_id", "seq"])
-            .returning(Rep.seq)
+            .returning(Rep.seq, Rep.id)
         )
-        saved = sorted(int(x) for x in result.scalars().all())
+        new = {int(seq): rid for seq, rid in result.all()}
+        saved = sorted(new)
+        # 자세 분류 모델의 섀도 점수(SPEC 8.1). 저장만 하고 응답과 화면에는 넣지 않는다.
+        with_features = [(new[r.seq], r.features) for r in reps if r.seq in new and r.features]
+        if with_features:
+            await scoring.save_shadow_scores(db, p.org_id, st.exercise_id, with_features)
     response = {"saved": saved, "duplicates": sorted({r.seq for r in reps} - set(saved))}
     rec = await db.get(IdempotencyRecord, record_id)
     if rec is not None:

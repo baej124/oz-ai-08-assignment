@@ -31,7 +31,8 @@ export default tseslint.config(
           patterns: [
             { group: ["react", "react-dom", "react/*"], message: "engine은 React에 의존하지 않습니다." },
             {
-              group: ["**/features/**", "**/pose/**", "**/voice/**", "**/exercises/**", "**/App", "**/main"],
+              // 공용 시험 예제(tests/fixtures)는 화면 코드가 아니므로 뺀다.
+              group: ["**/features/**", "**/pose/**", "**/voice/**", "**/exercises/**", "**/App", "**/main", "!**/tests/fixtures/**"],
               message: "engine 밖의 화면 코드를 가져오지 않습니다.",
             },
             { group: ["@mediapipe/*"], message: "자세 추정은 pose/에서만 다룹니다." },

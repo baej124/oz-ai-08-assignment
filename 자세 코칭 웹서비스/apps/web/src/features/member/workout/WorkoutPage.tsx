@@ -16,6 +16,7 @@ import { clearPlan, loadPlan, nextPosition, type Position, type WorkoutPlan } fr
 import { WorkoutController, type StageView } from "../stage/workoutController";
 import { WorkoutStage } from "../stage/WorkoutStage";
 import "../stage/stage.css";
+import { RepFeatureBuffer } from "../../../engine/repFeatureBuffer";
 import { ExerciseRecorder } from "./recorder";
 import { RestView, StopDialog } from "./StageParts";
 
@@ -46,6 +47,7 @@ function Workout({ me, plan }: { me: Me; plan: WorkoutPlan }) {
 
   const controllerRef = useRef<WorkoutController | null>(null);
   const recorderRef = useRef<ExerciseRecorder | null>(null);
+  const featureRef = useRef<RepFeatureBuffer | null>(null);
   const consumingRef = useRef(false);
   const lastTmsRef = useRef(0);
   const startedRef = useRef(false);
@@ -75,7 +77,8 @@ function Workout({ me, plan }: { me: Me; plan: WorkoutPlan }) {
   useEffect(() => {
     if (!sessionId || !def || !item) return;
     controllerRef.current = new WorkoutController(def, coach, item.reps);
-    recorderRef.current = new ExerciseRecorder(sessionId, def, outbox);
+    featureRef.current = new RepFeatureBuffer(def.id);
+    recorderRef.current = new ExerciseRecorder(sessionId, def, outbox, undefined, featureRef.current);
     stageRef.current = null;
     consumingRef.current = true;
     coach.updateSettings(plan.voice);
@@ -113,6 +116,7 @@ function Workout({ me, plan }: { me: Me; plan: WorkoutPlan }) {
       const c = controllerRef.current;
       if (!consumingRef.current || !c) return;
       lastTmsRef.current = r.tMs;
+      featureRef.current?.push(r.tMs, r.world?.[0]);
       const v = c.push({ tMs: r.tMs, width: r.width, height: r.height, poses: r.poses, luma });
       recorderRef.current?.handle(v.events, r.tMs);
       if (stageRef.current !== v.stage) {

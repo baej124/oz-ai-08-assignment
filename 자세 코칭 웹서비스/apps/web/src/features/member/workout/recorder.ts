@@ -1,12 +1,18 @@
 // 측정 엔진의 사건을 서버 저장 요청으로 바꾼다(SPEC 10). 반복별 측정값만 보낸다.
-// 영상, 관절 좌표, 프레임별 각도는 넣지 않는다(SPEC 9.1). 8채널 신호(features)는 P5에서 붙인다.
+// 영상, 관절 좌표, 프레임별 각도는 넣지 않는다(SPEC 9.1). 반복마다 8채널 신호(features, 64×8)만 붙인다(SPEC 8.2).
 import type { RepIn } from "../../../api/client";
 import type { ExerciseDefinition } from "../../../engine/definition";
+import type { EncodedFeatures } from "../../../engine/repFeatureBuffer";
 import type { SessionEvent } from "../../../engine/session";
 import { newId, type NewOp } from "../../../offline/outbox";
 
 export interface OpSink {
   enqueue(op: NewOp): void;
+}
+
+/** 반복 구간의 8채널 특징을 만드는 곳(RepFeatureBuffer). 만들 수 없으면 null */
+export interface FeatureSource {
+  featuresFor(startMs: number, endMs: number): EncodedFeatures | null;
 }
 
 /** 운동 하나(같은 운동의 여러 세트)를 기록한다. 세트는 기준 측정이 끝나야 만든다. */
@@ -23,6 +29,7 @@ export class ExerciseRecorder {
     private readonly def: ExerciseDefinition,
     private readonly sink: OpSink,
     private readonly makeKey: () => string = () => newId("reps"),
+    private readonly features: FeatureSource | null = null,
   ) {}
 
   get hasSet(): boolean {
@@ -38,7 +45,8 @@ export class ExerciseRecorder {
           this.calibration = { d_cal: e.dCal, target: e.target, peaks: [...e.peaks] };
           this.openSet(e.target);
           break;
-        case "rep":
+        case "rep": {
+          const features = this.features?.featuresFor(e.startMs, e.endMs) ?? null;
           this.push({
             result: e.result,
             started_at_ms: this.rel(e.startMs),
@@ -46,8 +54,10 @@ export class ExerciseRecorder {
             peak: round(e.peak),
             quality: round(Math.min(1, Math.max(0, e.quality))),
             cues: [...e.cues],
+            ...(features ? { features } : {}),
           });
           break;
+        }
         case "rep_unmeasured":
           // 기준 측정 중(세트를 만들기 전)의 측정 못 함은 저장하지 않는다.
           this.push({

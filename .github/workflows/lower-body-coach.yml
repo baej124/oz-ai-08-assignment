@@ -33,7 +33,7 @@ jobs:
       - run: uv sync --frozen --python 3.13
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run mypy apps/api scripts tests
+      - run: uv run mypy apps/api scripts tests ml
       - run: uv run pytest
       - run: uv run python scripts/check_terms.py
       # 서버 OpenAPI 문서와 화면 쪽 사본이 다르면 멈춘다(SPEC 10).

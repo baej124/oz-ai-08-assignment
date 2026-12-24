@@ -100,8 +100,10 @@
 
 | 데이터 | 라이선스 | 결정 |
 |---|---|---|
-| [UI-PRMD](https://webpages.uidaho.edu/ui-prmd/) | 퍼블릭 도메인 헌정(PDDL 1.0) | **채택.** 하체 운동 6종, 올바른 동작과 잘못된 동작 포함 |
+| [UI-PRMD](https://www.idahofallshighered.org/vakanski/ui-prmd.html) | 퍼블릭 도메인 헌정(PDDL 1.0) | **채택.** 하체 운동 6종, 올바른 동작과 잘못된 동작 포함 |
 | [REHAB24-6](https://zenodo.org/records/13305826) | 비상업(CC BY-NC 4.0) | **제품에서 제외.** 학습, 임계값 조정, 배포물 어디에도 쓰지 않음 |
+
+원래 주소(`webpages.uidaho.edu/ui-prmd`)는 2026-12-24 현재 열리지 않아 저자(Vakanski)의 현재 페이지를 공식 페이지로 본다.
 
 UI-PRMD의 한계: 건강한 10명이 잘못된 동작을 **일부러 따라 한** 데이터이고 영상이 없다. 좌표는 Kinect로 측정해 웹캠과 특성이 다르다. 그래서 모델은 8.4의 승격 조건을 통과하기 전까지 회원에게 보여주지 않는다.
 

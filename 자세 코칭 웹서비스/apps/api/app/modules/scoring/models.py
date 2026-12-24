@@ -1,4 +1,4 @@
-"""반복별 자세 분류 점수(SPEC 8장). 모델과 연결은 P5에서 만든다."""
+"""반복별 자세 분류 점수(SPEC 8장). 계산은 scoring.service가 한다."""
 
 import uuid
 

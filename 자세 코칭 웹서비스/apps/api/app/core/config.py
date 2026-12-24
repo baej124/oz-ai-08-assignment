@@ -9,6 +9,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # 컨테이너에서는 /src/exercises, 저장소에서는 루트의 exercises/
 _DEFAULT_EXERCISES = Path(__file__).resolve().parents[4] / "exercises"
+# 자세 분류 모델 묶음(섀도 모드). 컨테이너에서는 /src/models/pose-classifier/v1
+_DEFAULT_POSE_MODELS = Path(__file__).resolve().parents[4] / "models" / "pose-classifier" / "v1"
 
 
 class Settings(BaseSettings):
@@ -27,6 +29,7 @@ class Settings(BaseSettings):
     secret_key: SecretStr = SecretStr("dev-only-secret-change-me")
 
     exercises_dir: Path = _DEFAULT_EXERCISES
+    pose_model_dir: Path = _DEFAULT_POSE_MODELS
     session_hours: int = 12
     # 이 주소에서 온 요청만 상태를 바꿀 수 있다(CSRF, Origin 확인)
     allowed_origins: list[str] = [

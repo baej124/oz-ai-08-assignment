@@ -50,7 +50,37 @@
 | `postgres:17-alpine` | 저장소 | PostgreSQL License |
 | `redis:8-alpine` | 작업 대기열 | RSALv2 / SSPLv1 / AGPLv3 중 선택. 수정하지 않고 내부에서만 실행한다. R2 전에 법률 검토 대상 |
 
-## 앞으로 추가할 구성 요소
+## 자세 분류 모델 (P5)
 
-- UI-PRMD 데이터 (PDDL 1.0): P5에서 사용자가 받는다. 저장소에 커밋하지 않는다.
+### UI-PRMD 데이터
+
+- 출처: A. Vakanski 외, "A Data Set of Human Body Movements for Physical Rehabilitation Exercises", *Data* 3(1):2, 2018. 저자 페이지 <https://www.idahofallshighered.org/vakanski/ui-prmd.html>
+- **라이선스: Open Data Commons Public Domain Dedication and License (PDDL) 1.0**
+- 받은 곳: 저자 페이지·논문과 연결된 Zenodo 사본(record 23104965). MD5를 확인했다(`Segmented Movements.zip` `7626dfdd0ceb3a7cebf9e1e0d0cb173f`, `Incorrect Segmented Movements.zip` `edce6554a6a295729a23f8209f50dea4`).
+- 원본은 저장소에 커밋하지 않는다(`ml/data/`는 git 제외). 저장소에는 원본에서 만든 것만 있다: 공용 시험 예제 `tests/fixtures/features/feat-v1.json`(기록 5개의 관절 8개 좌표, 소수 3자리), 학습한 모델 묶음 `models/pose-classifier/v1/`.
+
+### 학습·변환 도구 (개발용, `ml` 의존성 묶음)
+
+서비스 컨테이너에는 들어가지 않는다. 학습과 ONNX 변환에만 쓴다.
+
+| 패키지 | 버전 | 라이선스 |
+|---|---|---|
+| `torch` (CPU 빌드, PyTorch CPU 색인) | 2.16.0+cpu | BSD-3-Clause 외(패키지 메타데이터: Apache-2.0, BSD-2/3-Clause, MIT, Zlib 등 포함 구성 요소의 라이선스) |
+| `lightgbm` | 4.7.0 | MIT |
+| `scikit-learn` | 1.10.0 | BSD-3-Clause |
+| `onnx` | 1.24.0 | Apache-2.0 |
+| `onnxmltools` | 1.17.0 | Apache-2.0 |
+| `skl2onnx` (onnxmltools 의존성) | 1.21.0 | Apache-2.0 |
+| `numpy` | 2.5.5 | BSD-3-Clause 외 |
+| `matplotlib` (뼈대 그림) | 3.11.2 | Matplotlib License(PSF 기반) |
+
+### 서버 실행 (api 컨테이너)
+
+| 패키지 | 버전 | 라이선스 | 용도 |
+|---|---|---|---|
+| `onnxruntime` | 1.32.0 | MIT | 섀도 모드 점수 계산 |
+| `numpy` | 2.5.5 | BSD-3-Clause 외 | 특징 해독 |
+
+## 쓰지 않는 데이터
+
 - REHAB24-6 (CC BY-NC 4.0): **쓰지 않는다** (SPEC 3.3)

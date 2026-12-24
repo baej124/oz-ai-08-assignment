@@ -65,7 +65,8 @@ function frame(msg: Extract<ToWorker, { type: "frame" }>): void {
     const res = landmarker.detectForVideo(bitmap, ts);
     const inferMs = performance.now() - started;
     const poses = res.landmarks.map((pose) => pose.map((l) => ({ x: l.x, y: l.y, z: l.z, visibility: l.visibility })));
-    post({ type: "result", id: msg.id, tMs: msg.tMs, width: bitmap.width, height: bitmap.height, poses, inferMs });
+    const world = res.worldLandmarks.map((pose) => pose.map((l) => ({ x: l.x, y: l.y, z: l.z })));
+    post({ type: "result", id: msg.id, tMs: msg.tMs, width: bitmap.width, height: bitmap.height, poses, world, inferMs });
   } catch (err) {
     post({ type: "error", message: String(err), fatal: false });
     // 결과가 없어도 화면이 다음 프레임을 보낼 수 있게 빈 결과를 돌려준다.
