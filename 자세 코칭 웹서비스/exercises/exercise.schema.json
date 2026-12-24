@@ -5,12 +5,38 @@
   "description": "SPEC 4장. 규칙 식(when)의 문법은 측정 엔진의 해석기가 불러올 때 따로 검사한다.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "version", "name", "view", "reviewed", "primary_signal", "rep", "quality", "rules", "safety"],
+  "required": [
+    "id",
+    "version",
+    "name",
+    "view",
+    "reviewed",
+    "primary_signal",
+    "rep",
+    "quality",
+    "rules",
+    "safety"
+  ],
   "properties": {
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-    "version": { "type": "integer", "minimum": 1 },
-    "name": { "type": "string", "minLength": 1, "maxLength": 20 },
-    "view": { "enum": ["side", "front"] },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20
+    },
+    "view": {
+      "enum": [
+        "side",
+        "front"
+      ]
+    },
     "reviewed": {
       "type": "boolean",
       "description": "운동 전문가가 임계값과 안내 문구를 검토했는지. 검토 전에는 false"
@@ -18,41 +44,153 @@
     "primary_signal": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["metric", "side", "direction"],
+      "required": [
+        "metric",
+        "side",
+        "direction"
+      ],
       "properties": {
-        "metric": { "enum": ["knee_flexion", "hip_flexion", "trunk_forward", "pelvis_tilt", "pelvis_shift"] },
-        "side": { "enum": ["nearest", "left", "right", "moving"] },
-        "direction": { "enum": ["increase", "decrease"] }
+        "metric": {
+          "enum": [
+            "knee_flexion",
+            "hip_flexion",
+            "trunk_forward",
+            "pelvis_tilt",
+            "pelvis_shift"
+          ]
+        },
+        "side": {
+          "enum": [
+            "nearest",
+            "left",
+            "right",
+            "moving"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "increase",
+            "decrease"
+          ]
+        }
       }
     },
     "rep": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["start_deg", "hysteresis_deg", "min_duration_s", "max_duration_s", "full_tolerance_deg"],
-      "properties": {
-        "start_deg": { "type": "number", "exclusiveMinimum": 0 },
-        "hysteresis_deg": { "type": "number", "exclusiveMinimum": 0 },
-        "min_duration_s": { "type": "number", "exclusiveMinimum": 0 },
-        "max_duration_s": { "type": "number", "exclusiveMinimum": 0 },
-        "full_tolerance_deg": {
-          "type": "number",
-          "minimum": 10,
-          "description": "측정 오차보다 작은 차이로 안내하지 않으므로 10° 이상(SPEC 4장)"
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start_deg",
+            "hysteresis_deg",
+            "min_duration_s",
+            "max_duration_s",
+            "full_tolerance_deg"
+          ],
+          "properties": {
+            "start_deg": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "hysteresis_deg": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "min_duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "full_tolerance_deg": {
+              "type": "number",
+              "minimum": 10,
+              "description": "측정 오차보다 작은 차이로 안내하지 않으므로 10° 이상(SPEC 4장)"
+            }
+          },
+          "title": "각도 운동"
+        },
+        {
+          "title": "이동 비율 운동(pelvis_shift)",
+          "description": "옆 런지처럼 각도가 아니라 골반 이동 ÷ 다리 길이를 쓰는 운동. 부분 반복과 기준 측정의 허용 차이도 비율로 정한다.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "start_ratio",
+            "hysteresis_ratio",
+            "min_duration_s",
+            "max_duration_s",
+            "full_tolerance_ratio",
+            "partial_min_ratio",
+            "calibration_spread_ratio"
+          ],
+          "properties": {
+            "start_ratio": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "hysteresis_ratio": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "min_duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "full_tolerance_ratio": {
+              "type": "number",
+              "minimum": 0.05
+            },
+            "partial_min_ratio": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "calibration_spread_ratio": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
         }
-      }
+      ]
     },
     "quality": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["min_visibility", "max_gap_s", "required"],
+      "required": [
+        "min_visibility",
+        "max_gap_s",
+        "required"
+      ],
       "properties": {
-        "min_visibility": { "type": "number", "minimum": 0, "maximum": 1 },
-        "max_gap_s": { "type": "number", "exclusiveMinimum": 0 },
+        "min_visibility": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "max_gap_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
         "required": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "enum": ["shoulder", "hip", "knee", "ankle", "heel", "foot_index"] }
+          "items": {
+            "enum": [
+              "shoulder",
+              "hip",
+              "knee",
+              "ankle",
+              "heel",
+              "foot_index"
+            ]
+          }
         }
       }
     },
@@ -61,21 +199,84 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "when", "priority", "cue"],
+        "required": [
+          "id",
+          "when",
+          "priority",
+          "cue"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-          "when": { "type": "string", "minLength": 1, "maxLength": 200 },
-          "hold_s": { "type": "number", "minimum": 0 },
-          "priority": { "type": "integer", "minimum": 1, "maximum": 9 },
-          "cue": { "type": "string", "minLength": 1, "maxLength": 30 }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "hold_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "cue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          }
         }
       }
     },
     "safety": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["note"],
-      "properties": { "note": { "type": "string", "minLength": 1 } }
+      "required": [
+        "note"
+      ],
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "primary_signal": {
+            "properties": {
+              "metric": {
+                "const": "pelvis_shift"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rep": {
+            "required": [
+              "start_ratio"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "rep": {
+            "required": [
+              "start_deg"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

@@ -147,6 +147,7 @@ rules:
 safety: { note: "무릎이나 허리가 아프면 바로 멈추세요" }
 ```
 
+- 각도가 아니라 이동 비율을 쓰는 `side_lunge`(7.3)는 `rep`에 `*_deg` 대신 `start_ratio`, `hysteresis_ratio`, `full_tolerance_ratio`, `partial_min_ratio`, `calibration_spread_ratio`를 쓴다. 형식은 `exercises/exercise.schema.json`에 있다.
 - `when`은 허용된 변수와 비교 연산만 쓰는 작은 해석기로 처리한다. `eval`은 쓰지 않는다.
 - 임계값은 개발용 초기값이다. **운동 전문가 검토를 받기 전에는 `reviewed: false`**로 두고 관리자 화면에 표시한다.
 - 측정 오차보다 작은 차이로 안내하지 않는다. 각도 규칙의 여유는 10° 이상으로 한다.

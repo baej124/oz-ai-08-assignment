@@ -1,0 +1,10 @@
+# 빌드 맥락은 저장소 루트다. 화면 빌드에 필요한 apps/web과 exercises만 보낸다.
+*
+!apps/web
+!exercises
+**/node_modules
+**/dist
+**/coverage
+apps/web/public/mediapipe
+**/.env
+**/.env.*

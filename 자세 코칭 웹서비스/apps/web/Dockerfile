@@ -1,13 +1,15 @@
 # 화면 빌드 후 nginx로 제공한다. /api는 api 컨테이너로 넘긴다.
+# 빌드 맥락은 저장소 루트다(운동 정의 exercises/를 화면과 서버가 함께 쓴다).
 FROM node:26-alpine AS build
-WORKDIR /app
-COPY package.json package-lock.json ./
+WORKDIR /src/apps/web
+COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
-COPY . .
+COPY exercises /src/exercises
+COPY apps/web ./
 # prebuild 단계가 MediaPipe 모델을 받아 SHA-256을 확인한다.
 RUN npm run build
 
 FROM nginx:stable-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /src/apps/web/dist /usr/share/nginx/html
 EXPOSE 80

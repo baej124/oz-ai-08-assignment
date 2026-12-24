@@ -24,8 +24,16 @@ def test_schema_itself_is_valid() -> None:
     jsonschema.Draft202012Validator.check_schema(SCHEMA)
 
 
-def test_squat_definition_exists() -> None:
-    assert EXERCISES / "squat.yaml" in FILES
+SPEC_EXERCISES = {"squat", "sit_to_stand", "split_lunge", "side_lunge", "knee_raise", "leg_raise"}
+
+
+def test_all_six_spec_exercises_exist() -> None:
+    assert {p.stem for p in FILES} == SPEC_EXERCISES
+
+
+@pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
+def test_not_reviewed_until_expert_review(path: Path) -> None:
+    assert _load(path)["reviewed"] is False
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
@@ -46,6 +54,17 @@ def test_schema_rejects_tolerance_below_measurement_error() -> None:
     data["rep"]["full_tolerance_deg"] = 5
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(data, SCHEMA)
+
+
+def test_ratio_thresholds_only_for_pelvis_shift() -> None:
+    squat = copy.deepcopy(_load(EXERCISES / "squat.yaml"))
+    squat["rep"] = _load(EXERCISES / "side_lunge.yaml")["rep"]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(squat, SCHEMA)
+    lunge = copy.deepcopy(_load(EXERCISES / "side_lunge.yaml"))
+    lunge["rep"] = _load(EXERCISES / "squat.yaml")["rep"]
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(lunge, SCHEMA)
 
 
 def test_schema_rejects_unknown_field() -> None:

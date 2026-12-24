@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=./exercise.schema.json
+# 임계값은 개발용 초기값이다. 운동 전문가 검토 전이므로 reviewed: false (SPEC 4장).
+# 두 다리를 번갈아 들어도 되도록 엉덩관절 굽힘이 큰 쪽을 센다.
+id: knee_raise
+version: 1
+name: 무릎 높이 들기
+view: side
+reviewed: false
+primary_signal: { metric: hip_flexion, side: moving, direction: increase }
+rep: { start_deg: 15, hysteresis_deg: 8, min_duration_s: 0.8, max_duration_s: 10, full_tolerance_deg: 10 }
+quality: { min_visibility: 0.5, max_gap_s: 0.5, required: [shoulder, hip, knee] }
+rules:
+  - id: height_short
+    when: "peak < target - 10"
+    priority: 2
+    cue: "무릎을 조금만 더 올려 볼게요"
+  - id: trunk_upright
+    when: "trunk_forward_deg > baseline.trunk_forward_deg + 15"
+    hold_s: 0.3
+    priority: 1
+    cue: "상체를 곧게 세워 주세요"
+safety: { note: "벽이나 의자를 잡고 하고, 균형이 흔들리면 바로 멈추세요" }

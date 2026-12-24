@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=./exercise.schema.json
+# 임계값은 개발용 초기값이다. 운동 전문가 검토 전이므로 reviewed: false (SPEC 4장).
+# 앞모습. 횟수 신호는 각도가 아니라 골반 중심의 가로 이동 ÷ 다리 길이(SPEC 7.2, 7.3)이므로
+# rep의 임계값을 *_ratio로 따로 둔다. 좌우 어느 쪽으로 가도 같은 방식으로 센다.
+id: side_lunge
+version: 1
+name: 옆 런지
+view: front
+reviewed: false
+primary_signal: { metric: pelvis_shift, side: moving, direction: increase }
+rep:
+  start_ratio: 0.06
+  hysteresis_ratio: 0.04
+  min_duration_s: 0.8
+  max_duration_s: 10
+  full_tolerance_ratio: 0.05
+  partial_min_ratio: 0.1
+  calibration_spread_ratio: 0.1
+quality: { min_visibility: 0.5, max_gap_s: 0.5, required: [hip, knee, ankle] }
+rules:
+  - id: shift_short
+    when: "peak < target - 0.05"
+    priority: 2
+    cue: "옆으로 조금 더 가 볼게요"
+  - id: pelvis_tilt
+    when: "pelvis_tilt_deg > baseline.pelvis_tilt_deg + 10"
+    hold_s: 0.3
+    priority: 1
+    cue: "골반을 수평으로 맞춰 주세요"
+  - id: knee_direction
+    when: "knee_inward_ratio > baseline.knee_inward_ratio + 0.1"
+    hold_s: 0.3
+    priority: 1
+    cue: "무릎을 발끝 쪽으로 보내 주세요"
+safety: { note: "벽이나 의자를 잡고 하고, 무릎이나 사타구니가 아프면 바로 멈추세요" }

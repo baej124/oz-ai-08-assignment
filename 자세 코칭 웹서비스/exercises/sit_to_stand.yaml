@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=./exercise.schema.json
+# 임계값은 개발용 초기값이다. 운동 전문가 검토 전이므로 reviewed: false (SPEC 4장).
+# 준비 자세는 의자에 앉은 자세(무릎 약 90°). 일어서면 무릎 굽힘이 줄어 direction: decrease.
+# 일어설 때 상체를 앞으로 기울이는 것은 자연스러운 동작이라 상체 기준 여유를 스쿼트보다 크게 둔다.
+id: sit_to_stand
+version: 1
+name: 앉았다 일어서기
+view: side
+reviewed: false
+primary_signal: { metric: knee_flexion, side: nearest, direction: decrease }
+rep: { start_deg: 15, hysteresis_deg: 8, min_duration_s: 0.8, max_duration_s: 10, full_tolerance_deg: 10 }
+quality: { min_visibility: 0.5, max_gap_s: 0.5, required: [shoulder, hip, knee, ankle] }
+rules:
+  - id: stand_short
+    when: "peak < target - 10"
+    priority: 2
+    cue: "끝까지 일어서 볼게요"
+  - id: trunk_lean
+    when: "trunk_forward_deg > baseline.trunk_forward_deg + 30"
+    hold_s: 0.3
+    priority: 1
+    cue: "가슴을 펴고 일어나 볼게요"
+  - id: too_fast
+    when: "rep_duration_s < 1.5"
+    priority: 3
+    cue: "조금 더 천천히 해 볼게요"
+safety: { note: "의자가 밀리지 않는지 확인하고, 어지러우면 바로 멈추세요" }
