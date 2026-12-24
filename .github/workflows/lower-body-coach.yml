@@ -36,6 +36,8 @@ jobs:
       - run: uv run mypy apps/api scripts tests
       - run: uv run pytest
       - run: uv run python scripts/check_terms.py
+      # 서버 OpenAPI 문서와 화면 쪽 사본이 다르면 멈춘다(SPEC 10).
+      - run: uv run python scripts/dump_openapi.py --check
 
   web:
     runs-on: ubuntu-latest
@@ -50,6 +52,8 @@ jobs:
           cache: npm
           cache-dependency-path: ${{ env.PROJECT_DIR }}/apps/web/package-lock.json
       - run: npm ci
+      # 화면 타입이 OpenAPI 문서에서 새로 만든 것과 다르면 멈춘다(SPEC 10).
+      - run: npm run api:types && git diff --exit-code -- src/api
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
@@ -76,6 +80,8 @@ jobs:
       - run: docker compose up --build -d --wait --wait-timeout 180
       - run: docker compose ps
       - run: curl -fsS http://127.0.0.1:8088/api/v1/health/ready
+      # 서버 시험: 실제 PostgreSQL(행 수준 보안)과 Redis에 대고 돌린다. 서버 시험 범위 80% 이상(SPEC 13).
+      - run: docker compose run --rm api pytest tests --cov=app --cov-fail-under=80
       - if: failure()
         run: docker compose logs --tail 100
       - if: always()

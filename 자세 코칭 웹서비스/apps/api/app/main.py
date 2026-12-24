@@ -8,8 +8,14 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings
+from app.core.errors import install_error_handlers
 from app.core.health import Check, default_checks
 from app.core.logging import configure_logging
+from app.core.request_context import RequestContextMiddleware
+from app.modules.consent.router import router as consent_router
+from app.modules.identity.coach_router import coach
+from app.modules.identity.router import admin, auth, me_router
+from app.modules.sessions.router import router as sessions_router
 
 log = structlog.get_logger()
 
@@ -41,9 +47,18 @@ async def ready(checks: Annotated[dict[str, Check], Depends(default_checks)]) ->
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level)
-    app = FastAPI(title="하체 운동 코치 API", version="0.1.0", openapi_url="/api/v1/openapi.json")
+    app = FastAPI(
+        title="하체 운동 코치 API",
+        version="0.1.0",
+        openapi_url="/api/v1/openapi.json",
+        docs_url="/api/v1/docs" if settings.env != "prod" else None,
+        redoc_url=None,
+    )
+    install_error_handlers(app)
+    app.add_middleware(RequestContextMiddleware)
     api = APIRouter(prefix="/api/v1")
-    api.include_router(health)
+    for router in (health, auth, me_router, consent_router, sessions_router, coach, admin):
+        api.include_router(router)
     app.include_router(api)
     return app
 

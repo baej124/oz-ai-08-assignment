@@ -60,3 +60,7 @@ testpaths = ["apps/api/tests", "tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "-ra --strict-markers --import-mode=importlib"
+
+# SQLAlchemy 비동기는 greenlet 위에서 돈다. 이것을 알려야 await 뒤의 줄이 시험 범위에 잡힌다.
+[tool.coverage.run]
+concurrency = ["thread", "greenlet"]

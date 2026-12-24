@@ -2,11 +2,20 @@
 # 화면: http://127.0.0.1:8088  (로컬 시연은 localhost에만 연다. SPEC 11.2)
 name: lower-body-coach
 
-x-api-env: &api-env
+# 서버와 작업자는 행 수준 보안을 우회할 수 없는 lbc_app 계정으로 접속한다.
+x-app-env: &app-env
   LBC_ENV: ${LBC_ENV:-dev}
   LBC_LOG_LEVEL: ${LBC_LOG_LEVEL:-INFO}
-  LBC_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?.env를 만드세요}:${POSTGRES_PASSWORD:?.env를 만드세요}@postgres:5432/${POSTGRES_DB:?.env를 만드세요}
+  LBC_DATABASE_URL: postgresql+psycopg://lbc_app:${LBC_APP_DB_PASSWORD:?.env를 만드세요}@postgres:5432/${POSTGRES_DB:?.env를 만드세요}
   LBC_REDIS_URL: redis://redis:6379/0
+  LBC_SECRET_KEY: ${LBC_SECRET_KEY:?.env를 만드세요}
+
+# 소유자 계정 주소는 마이그레이션·시연 데이터·시험에만 쓴다(R1은 api 컨테이너에도 둔다. ADR 0003).
+x-owner-env: &owner-env
+  <<: *app-env
+  LBC_MIGRATION_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?.env를 만드세요}:${POSTGRES_PASSWORD:?.env를 만드세요}@postgres:5432/${POSTGRES_DB}
+  LBC_APP_DB_PASSWORD: ${LBC_APP_DB_PASSWORD}
+  LBC_DEMO_PASSWORD: ${LBC_DEMO_PASSWORD:-}
 
 services:
   web:
@@ -23,10 +32,20 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # 한 번 돌고 끝나는 마이그레이션. api와 worker는 이것이 끝난 뒤에 뜬다.
+  migrate:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ["alembic", "upgrade", "head"]
+    environment: *owner-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
-    environment: *api-env
+    environment: *owner-env
     depends_on:
+      migrate: { condition: service_completed_successfully }
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     healthcheck:
@@ -40,8 +59,9 @@ services:
   worker:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     command: ["arq", "app.workers.main.WorkerSettings"]
-    environment: *api-env
+    environment: *app-env
     depends_on:
+      migrate: { condition: service_completed_successfully }
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     healthcheck:

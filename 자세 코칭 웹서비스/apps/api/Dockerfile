@@ -1,4 +1,7 @@
 # api와 worker가 함께 쓰는 이미지. 빌드 맥락은 저장소 루트다(uv.lock이 루트에 있음).
+# PYTHONPATH: 이미지 안 원본(/src/apps/api/app)을 불러와 시험 범위(--cov=app)가 측정되게 한다.
+# COVERAGE_FILE·PYTEST_ADDOPTS: 앱 계정은 /src에 쓸 수 없어 시험 부산물을 /tmp에 둔다.
+# COVERAGE_RCFILE: 시험 범위 설정(greenlet)은 루트 pyproject.toml에 있다.
 FROM python:3.13-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /bin/uv
 
@@ -7,16 +10,24 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
-    PATH=/opt/venv/bin:$PATH
+    PATH=/opt/venv/bin:$PATH \
+    LBC_EXERCISES_DIR=/src/exercises \
+    PYTHONPATH=/src/apps/api \
+    COVERAGE_FILE=/tmp/.coverage \
+    COVERAGE_RCFILE=/src/pyproject.toml \
+    PYTEST_ADDOPTS="-o cache_dir=/tmp/.pytest_cache"
 
 WORKDIR /src
 # 의존성 층을 먼저 만들어 코드만 바뀔 때 다시 설치하지 않는다.
 COPY pyproject.toml uv.lock ./
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
-RUN uv sync --frozen --no-dev --package lower-body-coach-api --no-install-workspace
+# 시험 도구(test 묶음)도 넣는다: `docker compose run --rm api pytest tests --cov=app`(PLAN P3).
+RUN uv sync --frozen --no-dev --group test --package lower-body-coach-api --no-install-workspace
 
+# 운동 정의(exercises/*.yaml)는 화면과 서버가 함께 쓰는 원본이다.
+COPY exercises exercises
 COPY apps/api apps/api
-RUN uv sync --frozen --no-dev --package lower-body-coach-api --no-editable
+RUN uv sync --frozen --no-dev --group test --package lower-body-coach-api --no-editable
 
 RUN useradd --create-home --uid 10001 app
 USER app
