@@ -8,7 +8,7 @@ import { EXERCISES } from "../../exercises";
 import { useCamera } from "../../pose/camera";
 import { meanLuma } from "../../pose/cameraCheck";
 import { PoseEstimator, type PoseResult, type PoseStats } from "../../pose/poseClient";
-import type { ModelVariant } from "../../pose/protocol";
+import type { Delegate, ModelVariant } from "../../pose/protocol";
 import { createBrowserVoiceCoach } from "../../voice/browser";
 import { WorkoutController, type StageView } from "../member/stage/workoutController";
 import { WorkoutStage } from "../member/stage/WorkoutStage";
@@ -23,6 +23,7 @@ interface Config {
   source: Source;
   fileUrl: string | null;
   variant: ModelVariant;
+  delegate: Delegate;
   totalReps: number;
   skeleton: boolean;
 }
@@ -45,6 +46,7 @@ function initialConfig(): Config {
     source: video ? "file" : "camera",
     fileUrl: video,
     variant: "full",
+    delegate: "GPU",
     totalReps: 10,
     skeleton: false,
   };
@@ -119,6 +121,7 @@ export default function DevMeasure() {
     if (!running) return;
     const est = new PoseEstimator({
       variant: cfg.variant,
+      delegate: cfg.delegate,
       onResult,
       onError: (message, fatal) => setStatus(`${fatal ? "오류" : "경고"}: ${message}`),
     });
@@ -137,7 +140,7 @@ export default function DevMeasure() {
       estimatorRef.current = null;
       setModelReady(false);
     };
-  }, [running, cfg.variant, onResult]);
+  }, [running, cfg.variant, cfg.delegate, onResult]);
 
   // 영상 입력 연결
   useEffect(() => {
@@ -246,6 +249,11 @@ export default function DevMeasure() {
           {(["full", "lite"] as const).map((m) => (
             <label key={m}>
               <input type="radio" checked={cfg.variant === m} onChange={() => setCfg({ ...cfg, variant: m })} /> {m}
+            </label>
+          ))}
+          {(["GPU", "CPU"] as const).map((m) => (
+            <label key={m}>
+              <input type="radio" checked={cfg.delegate === m} onChange={() => setCfg({ ...cfg, delegate: m })} /> {m}
             </label>
           ))}
         </fieldset>
