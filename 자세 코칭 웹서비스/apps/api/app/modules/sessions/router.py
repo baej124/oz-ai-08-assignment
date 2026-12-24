@@ -19,7 +19,7 @@ from app.core.exercises import load_exercises
 from app.modules.sessions import service
 from app.modules.sessions.models import ExerciseSession, SessionSet
 
-Db = Annotated[AsyncSession, Depends(get_db)]
+Db = Annotated[AsyncSession, Depends(get_db, scope="function")]
 router = APIRouter(tags=["sessions"])
 
 FEATURE_SHAPE = (64, 8)

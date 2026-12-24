@@ -1,7 +1,11 @@
 // 회원 화면 자동 시험(PLAN P4). 카메라 대신 관절 좌표 기록 파일(측정 엔진 합성기로 만든 옆모습 스쿼트 10회)을 재생한다.
 // 시험 전용 빌드(VITE_POSE_REPLAY=1)에서만 재생 기능이 들어간다. 서버는 127.0.0.1:8000에 떠 있어야 한다.
 import { expect, test, type Page } from "@playwright/test";
+import { createRequire } from "node:module";
 import { join } from "node:path";
+
+const fromWeb = createRequire(join(__dirname, "..", "..", "apps", "web", "package.json"));
+const { default: AxeBuilder } = fromWeb("@axe-core/playwright") as typeof import("@axe-core/playwright");
 
 const FIXTURE = join(__dirname, "..", "fixtures", "pose", "squat-side-10.json");
 const FIXTURE_URL = "/__e2e__/squat-side-10.json";
@@ -66,17 +70,46 @@ async function readResult(page: Page) {
   await expect(report.getByText(/^작성: 정해진 문장/)).toBeVisible();
 }
 
-test("member: 로그인부터 스쿼트 10회 결과 저장까지", async ({ page }) => {
+// 반복 하나로 보낼 수 있는 값(SPEC 9.1). 관절 좌표·영상은 없다.
+const REP_KEYS = new Set(["seq", "result", "started_at_ms", "duration_ms", "peak", "quality", "cues", "features"]);
+const FEATURE_KEYS = new Set(["schema", "shape", "encoding", "data"]);
+
+test("member: 로그인부터 스쿼트 10회 결과 저장까지", async ({ page, baseURL }) => {
   await prepareReplay(page);
   await login(page);
+  // 운동하는 동안 나가는 요청을 모두 기록한다(SPEC 14장: 영상과 관절 좌표를 보내지 않음).
+  const sent: { url: string; method: string; type: string; body: string | null }[] = [];
+  page.on("request", (r) => sent.push({ url: r.url(), method: r.method(), type: r.headers()["content-type"] ?? "", body: r.postData() }));
   await startSquat(page);
 
   // 기준 측정을 마치면 운동 단계 주소로 바뀐다.
   await expect(page).toHaveURL(/\/workout\/run$/, { timeout: 30_000 });
   await expect(page.getByText("영상은 저장하거나 보내지 않아요")).toBeVisible();
+  // 운동 화면 접근성 자동 검사(PLAN P8). 화면이 계속 바뀌므로 한 번만 본다.
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 
   await expect(page).toHaveURL(/\/sessions\/[0-9a-f-]+$/, { timeout: 60_000 });
   await readResult(page);
+
+  // 나간 요청 확인: 같은 출처만, 영상·이미지·파일 업로드 없음, 반복에는 허용한 값만
+  const origin = new URL(baseURL ?? "").origin;
+  for (const r of sent) {
+    expect(new URL(r.url).origin, r.url).toBe(origin);
+    expect(r.type, r.url).not.toMatch(/image|video|multipart|octet-stream/);
+  }
+  const batches = sent.filter((r) => r.method === "POST" && r.url.includes("/reps:batch"));
+  expect(batches.length).toBeGreaterThan(0);
+  for (const b of batches) {
+    const body = JSON.parse(b.body ?? "{}") as { reps: Record<string, unknown>[] };
+    expect(Object.keys(body)).toEqual(["reps"]);
+    for (const rep of body.reps) {
+      for (const k of Object.keys(rep)) expect(REP_KEYS.has(k), `반복 필드 ${k}`).toBe(true);
+      if (rep.features) for (const k of Object.keys(rep.features as object)) expect(FEATURE_KEYS.has(k), `특징 필드 ${k}`).toBe(true);
+    }
+  }
+  const largest = Math.max(...sent.map((r) => (r.body ?? "").length));
+  expect(largest, "가장 큰 요청 본문(바이트)").toBeLessThan(64_000);
 
   // 서버에 저장된 것을 다시 읽어도 같다(새로 고침).
   await page.reload();

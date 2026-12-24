@@ -428,19 +428,40 @@ async def trends_for_subject(
 
     엔진이나 운동 정의의 판이 바뀐 점에는 `break_before`를 두고, 판이 다른 값과는 비교하지 않는다.
     """
+    # 최근 TREND_LIMIT개 (세션, 운동) 묶음만 읽는다. 기록 전체를 읽으면 쌓일수록 느려진다(P8 부하
+    # 시험).
+    recent = (
+        select(SessionSet.session_id, SessionSet.exercise_id)
+        .join(ExerciseSession, ExerciseSession.id == SessionSet.session_id)
+        .where(ExerciseSession.subject_id == subject_id)
+        .group_by(SessionSet.session_id, SessionSet.exercise_id, ExerciseSession.started_at)
+        .order_by(ExerciseSession.started_at.desc(), func.min(SessionSet.created_at).desc())
+        .limit(TREND_LIMIT)
+    )
+    if exercise_id is not None:
+        recent = recent.where(SessionSet.exercise_id == exercise_id)
+    pick = recent.subquery()
     q = (
         select(SessionSet, ExerciseSession)
         .join(ExerciseSession, ExerciseSession.id == SessionSet.session_id)
-        .where(ExerciseSession.subject_id == subject_id)
+        .join(
+            pick,
+            (pick.c.session_id == SessionSet.session_id)
+            & (pick.c.exercise_id == SessionSet.exercise_id),
+        )
         .order_by(ExerciseSession.started_at, SessionSet.created_at)
     )
-    if exercise_id is not None:
-        q = q.where(SessionSet.exercise_id == exercise_id)
     rows = (await db.execute(q)).all()
     if not rows:
         return []
-    reps = (await db.scalars(select(Rep).where(Rep.set_id.in_([st.id for st, _ in rows])))).all()
-    by_set: dict[uuid.UUID, list[Rep]] = {}
+    reps = (
+        await db.execute(
+            select(Rep.set_id, Rep.result, Rep.peak).where(
+                Rep.set_id.in_([st.id for st, _ in rows])
+            )
+        )
+    ).all()
+    by_set: dict[uuid.UUID, list[Any]] = {}
     for r in reps:
         by_set.setdefault(r.set_id, []).append(r)
 

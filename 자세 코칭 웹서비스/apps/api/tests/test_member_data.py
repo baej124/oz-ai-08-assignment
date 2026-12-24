@@ -150,6 +150,23 @@ async def test_trends_points_and_changes(make_client: Any, demo: dict[str, Any])
     assert only == []
 
 
+async def test_trends_keep_only_latest_points(
+    make_client: Any, demo: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """기록이 쌓여도 최근 TREND_LIMIT개 (세션, 운동)만 읽는다. 창 밖의 점과는 비교하지 않는다."""
+    from app.modules.sessions import service
+
+    monkeypatch.setattr(service, "TREND_LIMIT", 3)
+    c = await new_member(make_client)
+    sids = [await session_with(c, [v]) for v in (10, 20, 30, 40, 90)]
+    pts = (await c.get("/me/trends")).json()["points"]
+    assert [p["session_id"] for p in pts] == sids[2:]
+    assert [p["value"] for p in pts] == [30, 40, 90]
+    assert [p["change"] for p in pts] == ["not_comparable", "similar", "up"]
+    only = (await c.get("/me/trends", params={"exercise_id": "squat"})).json()["points"]
+    assert [p["session_id"] for p in only] == sids[2:]
+
+
 async def test_trends_show_only_own_sessions(make_client: Any, demo: dict[str, Any]) -> None:
     a = await new_member(make_client)
     b = await new_member(make_client)

@@ -82,7 +82,7 @@ def clear_auth_cookies(response: Response) -> None:
 
 
 async def current_principal(
-    request: Request, db: Annotated[AsyncSession, Depends(get_db)]
+    request: Request, db: Annotated[AsyncSession, Depends(get_db, scope="function")]
 ) -> Principal:
     token = request.cookies.get(SESSION_COOKIE)
     if not token:

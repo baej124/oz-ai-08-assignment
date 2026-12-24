@@ -11,7 +11,7 @@ from app.core.auth import MemberPrincipal
 from app.core.db import get_db
 from app.modules.programs import service
 
-Db = Annotated[AsyncSession, Depends(get_db)]
+Db = Annotated[AsyncSession, Depends(get_db, scope="function")]
 router = APIRouter(tags=["programs"])
 
 

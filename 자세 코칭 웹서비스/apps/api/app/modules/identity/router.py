@@ -33,7 +33,7 @@ from app.modules.audit import service as audit
 from app.modules.consent import service as consent
 from app.modules.identity import service
 
-Db = Annotated[AsyncSession, Depends(get_db)]
+Db = Annotated[AsyncSession, Depends(get_db, scope="function")]
 EMAIL = r"^[^@\s]{1,64}@[^@\s]{1,255}$"
 
 

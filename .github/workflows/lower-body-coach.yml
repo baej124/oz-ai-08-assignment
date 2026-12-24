@@ -68,6 +68,29 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE/$PROJECT_DIR:/repo"
           ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --config /repo/.gitleaks.toml --redact
 
+  # 의존성 취약점 검사(SPEC 11.2). 고칠 판이 없고 이미지에 들어가지 않는 개발용(ml) 2건만
+  # 근거를 docs/threat-model.md에 적고 뺀다. 새 취약점이 나오면 멈춘다.
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.PROJECT_DIR }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.10"
+      - run: >
+          uv export --frozen --all-packages --all-groups --no-hashes --no-emit-workspace
+          --no-header -o "$RUNNER_TEMP/requirements-audit.txt"
+      - run: >
+          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements-audit.txt" --disable-pip --no-deps
+          --progress-spinner off --ignore-vuln CVE-2026-92786 --ignore-vuln CVE-2026-137940
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+      - run: npm --prefix apps/web audit --audit-level=high
+
   compose:
     runs-on: ubuntu-latest
     needs: [python, web]

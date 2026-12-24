@@ -38,6 +38,7 @@
 | `recharts` | 3.11.3 | MIT | 추이 차트 |
 | `react-is` | 19.3.1 | MIT | recharts가 요구하는 동반 의존성 |
 | `@playwright/test` (개발용) | 1.66.1 | Apache-2.0 | 화면 자동 시험. 배포 빌드에 들어가지 않는다 |
+| `@axe-core/playwright`, `axe-core` (개발용, P8) | 4.14.1 | MPL-2.0 | 접근성 자동 검사. 고치지 않고 그대로 쓰며 배포 빌드에 들어가지 않는다 |
 
 ## 서버 컨테이너 기본 이미지
 

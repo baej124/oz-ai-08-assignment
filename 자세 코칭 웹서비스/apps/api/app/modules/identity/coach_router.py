@@ -23,7 +23,7 @@ from app.modules.programs import service as programs
 from app.modules.scoring import service as scoring
 from app.modules.sessions import service as sessions
 
-Db = Annotated[AsyncSession, Depends(get_db)]
+Db = Annotated[AsyncSession, Depends(get_db, scope="function")]
 coach = APIRouter(prefix="/coach", tags=["coach"])
 
 Quality = Literal["good", "fair", "low"]

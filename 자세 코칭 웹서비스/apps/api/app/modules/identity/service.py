@@ -1,5 +1,6 @@
 """계정·로그인·배정·기관 설정 공개 함수. 다른 모듈은 이 파일만 부른다."""
 
+import asyncio
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -74,7 +75,8 @@ async def login(db: AsyncSession, redis: Redis, email: str, password: str, ip: s
         )
     ).one_or_none()
     # 없는 계정도 비밀번호 비교를 거쳐 응답 시간을 맞춘다. 로그인이 안 된 이유는 구분하지 않는다.
-    ok = verify_password(row.password_hash if row else None, password)
+    # argon2는 CPU를 오래 쓴다. 이벤트 루프를 막지 않도록 스레드에서 돈다(P8 부하 시험).
+    ok = await asyncio.to_thread(verify_password, row.password_hash if row else None, password)
     if not ok or row is None or row.status != "active":
         await ratelimit.record_failure(redis, email, ip)
         raise AppError(401, "invalid_credentials")
@@ -100,6 +102,7 @@ async def accept_invitation(
     if inv is None:
         raise not_found()
     user_id = uuid.uuid4()
+    password_hash = await asyncio.to_thread(hash_password, password)
     await set_context(db, inv.org_id, user_id)
     try:
         async with db.begin_nested():
@@ -108,7 +111,7 @@ async def accept_invitation(
                     id=user_id,
                     email=inv.email,
                     name=(name or inv.name).strip(),
-                    password_hash=hash_password(password),
+                    password_hash=password_hash,
                 )
             )
             await db.flush()

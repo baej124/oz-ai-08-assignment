@@ -18,7 +18,7 @@ from app.core.db import get_db
 from app.modules.reports import service
 from app.modules.reports.content import ReportContent
 
-Db = Annotated[AsyncSession, Depends(get_db)]
+Db = Annotated[AsyncSession, Depends(get_db, scope="function")]
 router = APIRouter(tags=["reports"])
 log = structlog.get_logger()
 

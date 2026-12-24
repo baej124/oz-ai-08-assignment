@@ -58,6 +58,11 @@ async def set_context(
 
 
 async def get_db() -> AsyncIterator[AsyncSession]:
-    """요청 하나 = 트랜잭션 하나. 오류가 나면 되돌린다."""
+    """요청 하나 = 트랜잭션 하나. 오류가 나면 되돌린다.
+
+    `Depends(get_db, scope="function")`로 쓴다. 그래야 응답을 보내기 전에 커밋한다.
+    기본값("request")은 응답을 보낸 뒤 커밋해서, 201을 받고 바로 보낸 다음 요청이
+    그 행을 못 찾을 수 있다(P8 부하 시험).
+    """
     async with get_sessionmaker()() as db, db.begin():
         yield db

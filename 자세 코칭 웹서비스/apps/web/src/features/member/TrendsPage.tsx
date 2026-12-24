@@ -42,9 +42,11 @@ function ChartTip({ active, payload }: { active?: boolean; payload?: readonly { 
 function TrendChart({ rows, unit, mdc }: { rows: Row[]; unit: "deg" | "ratio"; mdc: number | null }) {
   const fmt = (v: number) => (unit === "deg" ? `${Math.round(v)}°` : `${Math.round(v * 100)}%`);
   return (
+    // 차트는 아래 표와 같은 내용을 그림으로 보여 줄 뿐이라 낭독기와 키보드에서 숨긴다(표가 대신한다).
+    // Recharts 3은 기본으로 svg에 포커스를 주므로(accessibilityLayer) 꺼야 숨긴 구역에 포커스가 생기지 않는다.
     <div className="chart" aria-hidden="true">
       <ResponsiveContainer width="100%" height={280}>
-        <ComposedChart data={rows} margin={{ top: 16, right: 16, bottom: 8, left: 0 }}>
+        <ComposedChart data={rows} margin={{ top: 16, right: 16, bottom: 8, left: 0 }} accessibilityLayer={false}>
           <CartesianGrid vertical={false} stroke="var(--rule)" strokeDasharray="0" />
           <XAxis dataKey="key" tickFormatter={(k: string) => rows.find((r) => r.key === k)?.date ?? ""} tick={{ fill: "var(--ink-muted)", fontSize: 14 }} stroke="var(--field)" />
           <YAxis tickFormatter={fmt} width={48} tick={{ fill: "var(--ink-muted)", fontSize: 14 }} stroke="var(--field)" domain={["auto", "auto"]} />

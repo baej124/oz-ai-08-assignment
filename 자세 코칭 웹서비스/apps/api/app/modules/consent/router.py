@@ -11,7 +11,7 @@ from app.core.auth import MemberPrincipal, client_ip
 from app.core.db import get_db
 from app.modules.consent import service
 
-Db = Annotated[AsyncSession, Depends(get_db)]
+Db = Annotated[AsyncSession, Depends(get_db, scope="function")]
 router = APIRouter(prefix="/me/consents", tags=["consents"])
 
 
